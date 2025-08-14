@@ -1,0 +1,358 @@
+import {
+  companies,
+  routes,
+  trips,
+  bookings,
+  type Company,
+  type InsertCompany,
+  type Route,
+  type InsertRoute,
+  type Trip,
+  type InsertTrip,
+  type Booking,
+  type InsertBooking,
+  type TripSearchParams,
+  type SeatLayout,
+} from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  // Company operations
+  getCompanies(): Promise<Company[]>;
+  getCompany(id: string): Promise<Company | undefined>;
+  createCompany(company: InsertCompany): Promise<Company>;
+  updateCompany(id: string, company: Partial<InsertCompany>): Promise<Company | undefined>;
+  deleteCompany(id: string): Promise<boolean>;
+
+  // Route operations
+  getRoutes(): Promise<Route[]>;
+  getRoute(id: string): Promise<Route | undefined>;
+  createRoute(route: InsertRoute): Promise<Route>;
+  updateRoute(id: string, route: Partial<InsertRoute>): Promise<Route | undefined>;
+  deleteRoute(id: string): Promise<boolean>;
+
+  // Trip operations
+  getTrips(): Promise<Trip[]>;
+  getTripsBySearch(params: TripSearchParams): Promise<Trip[]>;
+  getTrip(id: string): Promise<Trip | undefined>;
+  createTrip(trip: InsertTrip): Promise<Trip>;
+  updateTrip(id: string, trip: Partial<InsertTrip>): Promise<Trip | undefined>;
+  deleteTrip(id: string): Promise<boolean>;
+  getTripWithDetails(id: string): Promise<(Trip & { company: Company; route: Route }) | undefined>;
+
+  // Booking operations
+  getBookings(): Promise<Booking[]>;
+  getBooking(id: string): Promise<Booking | undefined>;
+  createBooking(booking: InsertBooking): Promise<Booking>;
+  updateBooking(id: string, booking: Partial<InsertBooking>): Promise<Booking | undefined>;
+  deleteBooking(id: string): Promise<boolean>;
+
+  // Statistics
+  getStats(): Promise<{
+    availableTrips: number;
+    totalBookings: number;
+    totalRevenue: { SAR: number; YER: number };
+    totalCompanies: number;
+  }>;
+}
+
+export class MemStorage implements IStorage {
+  private companies: Map<string, Company> = new Map();
+  private routes: Map<string, Route> = new Map();
+  private trips: Map<string, Trip> = new Map();
+  private bookings: Map<string, Booking> = new Map();
+
+  constructor() {
+    this.initializeData();
+  }
+
+  private initializeData() {
+    // Add some initial companies
+    const company1: Company = {
+      id: "comp-1",
+      name: "Yemen Express",
+      logo: null,
+      description: "Luxury Coach Service",
+      createdAt: new Date(),
+    };
+
+    const company2: Company = {
+      id: "comp-2",
+      name: "Al-Safwa Transport",
+      logo: null,
+      description: "Standard Coach Service",
+      createdAt: new Date(),
+    };
+
+    this.companies.set(company1.id, company1);
+    this.companies.set(company2.id, company2);
+
+    // Add some initial routes
+    const route1: Route = {
+      id: "route-1",
+      name: "Sana'a to Aden Express",
+      departureCities: ["Sana'a"],
+      arrivalCity: "Aden",
+      createdAt: new Date(),
+    };
+
+    const route2: Route = {
+      id: "route-2",
+      name: "Riyadh to Jeddah Highway",
+      departureCities: ["Riyadh"],
+      arrivalCity: "Jeddah",
+      createdAt: new Date(),
+    };
+
+    this.routes.set(route1.id, route1);
+    this.routes.set(route2.id, route2);
+
+    // Add some initial trips
+    const busLayout: SeatLayout = {
+      rows: 10,
+      seatsPerRow: 4,
+      aisleAfter: [2],
+      occupiedSeats: ["B3"],
+    };
+
+    const trip1: Trip = {
+      id: "trip-1",
+      companyId: company1.id,
+      routeId: route1.id,
+      departureCity: "Sana'a",
+      arrivalCity: "Aden",
+      departureDateTime: new Date("2024-03-15T08:00:00"),
+      arrivalDateTime: new Date("2024-03-15T14:30:00"),
+      priceYER: "240000",
+      priceSAR: "320",
+      totalSeats: 40,
+      busLayout: busLayout,
+      status: "available",
+      createdAt: new Date(),
+    };
+
+    const trip2: Trip = {
+      id: "trip-2",
+      companyId: company2.id,
+      routeId: route1.id,
+      departureCity: "Sana'a",
+      arrivalCity: "Aden",
+      departureDateTime: new Date("2024-03-15T14:00:00"),
+      arrivalDateTime: new Date("2024-03-15T21:15:00"),
+      priceYER: "210000",
+      priceSAR: "280",
+      totalSeats: 40,
+      busLayout: busLayout,
+      status: "available",
+      createdAt: new Date(),
+    };
+
+    this.trips.set(trip1.id, trip1);
+    this.trips.set(trip2.id, trip2);
+  }
+
+  // Company operations
+  async getCompanies(): Promise<Company[]> {
+    return Array.from(this.companies.values());
+  }
+
+  async getCompany(id: string): Promise<Company | undefined> {
+    return this.companies.get(id);
+  }
+
+  async createCompany(insertCompany: InsertCompany): Promise<Company> {
+    const id = randomUUID();
+    const company: Company = {
+      ...insertCompany,
+      id,
+      createdAt: new Date(),
+    };
+    this.companies.set(id, company);
+    return company;
+  }
+
+  async updateCompany(id: string, updateData: Partial<InsertCompany>): Promise<Company | undefined> {
+    const company = this.companies.get(id);
+    if (!company) return undefined;
+    
+    const updatedCompany = { ...company, ...updateData };
+    this.companies.set(id, updatedCompany);
+    return updatedCompany;
+  }
+
+  async deleteCompany(id: string): Promise<boolean> {
+    return this.companies.delete(id);
+  }
+
+  // Route operations
+  async getRoutes(): Promise<Route[]> {
+    return Array.from(this.routes.values());
+  }
+
+  async getRoute(id: string): Promise<Route | undefined> {
+    return this.routes.get(id);
+  }
+
+  async createRoute(insertRoute: InsertRoute): Promise<Route> {
+    const id = randomUUID();
+    const route: Route = {
+      ...insertRoute,
+      id,
+      createdAt: new Date(),
+    };
+    this.routes.set(id, route);
+    return route;
+  }
+
+  async updateRoute(id: string, updateData: Partial<InsertRoute>): Promise<Route | undefined> {
+    const route = this.routes.get(id);
+    if (!route) return undefined;
+    
+    const updatedRoute = { ...route, ...updateData };
+    this.routes.set(id, updatedRoute);
+    return updatedRoute;
+  }
+
+  async deleteRoute(id: string): Promise<boolean> {
+    return this.routes.delete(id);
+  }
+
+  // Trip operations
+  async getTrips(): Promise<Trip[]> {
+    return Array.from(this.trips.values());
+  }
+
+  async getTripsBySearch(params: TripSearchParams): Promise<Trip[]> {
+    let trips = Array.from(this.trips.values());
+    
+    if (params.departureCity) {
+      trips = trips.filter(trip => 
+        trip.departureCity.toLowerCase().includes(params.departureCity!.toLowerCase())
+      );
+    }
+    
+    if (params.arrivalCity) {
+      trips = trips.filter(trip => 
+        trip.arrivalCity.toLowerCase().includes(params.arrivalCity!.toLowerCase())
+      );
+    }
+    
+    if (params.departureDate) {
+      const searchDate = new Date(params.departureDate);
+      trips = trips.filter(trip => {
+        const tripDate = new Date(trip.departureDateTime);
+        return tripDate.toDateString() === searchDate.toDateString();
+      });
+    }
+    
+    return trips.filter(trip => trip.status === "available");
+  }
+
+  async getTrip(id: string): Promise<Trip | undefined> {
+    return this.trips.get(id);
+  }
+
+  async createTrip(insertTrip: InsertTrip): Promise<Trip> {
+    const id = randomUUID();
+    const trip: Trip = {
+      ...insertTrip,
+      id,
+      createdAt: new Date(),
+    };
+    this.trips.set(id, trip);
+    return trip;
+  }
+
+  async updateTrip(id: string, updateData: Partial<InsertTrip>): Promise<Trip | undefined> {
+    const trip = this.trips.get(id);
+    if (!trip) return undefined;
+    
+    const updatedTrip = { ...trip, ...updateData };
+    this.trips.set(id, updatedTrip);
+    return updatedTrip;
+  }
+
+  async deleteTrip(id: string): Promise<boolean> {
+    return this.trips.delete(id);
+  }
+
+  async getTripWithDetails(id: string): Promise<(Trip & { company: Company; route: Route }) | undefined> {
+    const trip = this.trips.get(id);
+    if (!trip) return undefined;
+    
+    const company = this.companies.get(trip.companyId);
+    const route = this.routes.get(trip.routeId);
+    
+    if (!company || !route) return undefined;
+    
+    return { ...trip, company, route };
+  }
+
+  // Booking operations
+  async getBookings(): Promise<Booking[]> {
+    return Array.from(this.bookings.values());
+  }
+
+  async getBooking(id: string): Promise<Booking | undefined> {
+    return this.bookings.get(id);
+  }
+
+  async createBooking(insertBooking: InsertBooking): Promise<Booking> {
+    const id = randomUUID();
+    const bookingReference = `BG${Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}`;
+    
+    const booking: Booking = {
+      ...insertBooking,
+      id,
+      bookingReference,
+      createdAt: new Date(),
+    };
+    this.bookings.set(id, booking);
+    return booking;
+  }
+
+  async updateBooking(id: string, updateData: Partial<InsertBooking>): Promise<Booking | undefined> {
+    const booking = this.bookings.get(id);
+    if (!booking) return undefined;
+    
+    const updatedBooking = { ...booking, ...updateData };
+    this.bookings.set(id, updatedBooking);
+    return updatedBooking;
+  }
+
+  async deleteBooking(id: string): Promise<boolean> {
+    return this.bookings.delete(id);
+  }
+
+  // Statistics
+  async getStats(): Promise<{
+    availableTrips: number;
+    totalBookings: number;
+    totalRevenue: { SAR: number; YER: number };
+    totalCompanies: number;
+  }> {
+    const availableTrips = Array.from(this.trips.values()).filter(trip => trip.status === "available").length;
+    const totalBookings = this.bookings.size;
+    const totalCompanies = this.companies.size;
+    
+    let totalRevenueSAR = 0;
+    let totalRevenueYER = 0;
+    
+    for (const booking of this.bookings.values()) {
+      if (booking.currency === "SAR") {
+        totalRevenueSAR += parseFloat(booking.totalAmount);
+      } else if (booking.currency === "YER") {
+        totalRevenueYER += parseFloat(booking.totalAmount);
+      }
+    }
+    
+    return {
+      availableTrips,
+      totalBookings,
+      totalRevenue: { SAR: totalRevenueSAR, YER: totalRevenueYER },
+      totalCompanies,
+    };
+  }
+}
+
+export const storage = new MemStorage();

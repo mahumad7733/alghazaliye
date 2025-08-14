@@ -1,0 +1,258 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertCompanySchema, insertRouteSchema, insertTripSchema, insertBookingSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Company routes
+  app.get("/api/companies", async (req, res) => {
+    try {
+      const companies = await storage.getCompanies();
+      res.json(companies);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch companies" });
+    }
+  });
+
+  app.get("/api/companies/:id", async (req, res) => {
+    try {
+      const company = await storage.getCompany(req.params.id);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      res.json(company);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch company" });
+    }
+  });
+
+  app.post("/api/companies", async (req, res) => {
+    try {
+      const validatedData = insertCompanySchema.parse(req.body);
+      const company = await storage.createCompany(validatedData);
+      res.status(201).json(company);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid company data" });
+    }
+  });
+
+  app.put("/api/companies/:id", async (req, res) => {
+    try {
+      const validatedData = insertCompanySchema.partial().parse(req.body);
+      const company = await storage.updateCompany(req.params.id, validatedData);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      res.json(company);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid company data" });
+    }
+  });
+
+  app.delete("/api/companies/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteCompany(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete company" });
+    }
+  });
+
+  // Route routes
+  app.get("/api/routes", async (req, res) => {
+    try {
+      const routes = await storage.getRoutes();
+      res.json(routes);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch routes" });
+    }
+  });
+
+  app.get("/api/routes/:id", async (req, res) => {
+    try {
+      const route = await storage.getRoute(req.params.id);
+      if (!route) {
+        return res.status(404).json({ message: "Route not found" });
+      }
+      res.json(route);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch route" });
+    }
+  });
+
+  app.post("/api/routes", async (req, res) => {
+    try {
+      const validatedData = insertRouteSchema.parse(req.body);
+      const route = await storage.createRoute(validatedData);
+      res.status(201).json(route);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid route data" });
+    }
+  });
+
+  app.put("/api/routes/:id", async (req, res) => {
+    try {
+      const validatedData = insertRouteSchema.partial().parse(req.body);
+      const route = await storage.updateRoute(req.params.id, validatedData);
+      if (!route) {
+        return res.status(404).json({ message: "Route not found" });
+      }
+      res.json(route);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid route data" });
+    }
+  });
+
+  app.delete("/api/routes/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteRoute(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Route not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete route" });
+    }
+  });
+
+  // Trip routes
+  app.get("/api/trips", async (req, res) => {
+    try {
+      const { departureCity, arrivalCity, departureDate } = req.query;
+      
+      if (departureCity || arrivalCity || departureDate) {
+        const trips = await storage.getTripsBySearch({
+          departureCity: departureCity as string,
+          arrivalCity: arrivalCity as string,
+          departureDate: departureDate as string,
+        });
+        res.json(trips);
+      } else {
+        const trips = await storage.getTrips();
+        res.json(trips);
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch trips" });
+    }
+  });
+
+  app.get("/api/trips/:id", async (req, res) => {
+    try {
+      const trip = await storage.getTripWithDetails(req.params.id);
+      if (!trip) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      res.json(trip);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch trip" });
+    }
+  });
+
+  app.post("/api/trips", async (req, res) => {
+    try {
+      const validatedData = insertTripSchema.parse(req.body);
+      const trip = await storage.createTrip(validatedData);
+      res.status(201).json(trip);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid trip data" });
+    }
+  });
+
+  app.put("/api/trips/:id", async (req, res) => {
+    try {
+      const validatedData = insertTripSchema.partial().parse(req.body);
+      const trip = await storage.updateTrip(req.params.id, validatedData);
+      if (!trip) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      res.json(trip);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid trip data" });
+    }
+  });
+
+  app.delete("/api/trips/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteTrip(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Trip not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete trip" });
+    }
+  });
+
+  // Booking routes
+  app.get("/api/bookings", async (req, res) => {
+    try {
+      const bookings = await storage.getBookings();
+      res.json(bookings);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bookings" });
+    }
+  });
+
+  app.get("/api/bookings/:id", async (req, res) => {
+    try {
+      const booking = await storage.getBooking(req.params.id);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.json(booking);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch booking" });
+    }
+  });
+
+  app.post("/api/bookings", async (req, res) => {
+    try {
+      const validatedData = insertBookingSchema.parse(req.body);
+      const booking = await storage.createBooking(validatedData);
+      res.status(201).json(booking);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid booking data" });
+    }
+  });
+
+  app.put("/api/bookings/:id", async (req, res) => {
+    try {
+      const validatedData = insertBookingSchema.partial().parse(req.body);
+      const booking = await storage.updateBooking(req.params.id, validatedData);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.json(booking);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid booking data" });
+    }
+  });
+
+  app.delete("/api/bookings/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteBooking(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete booking" });
+    }
+  });
+
+  // Statistics route
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch statistics" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

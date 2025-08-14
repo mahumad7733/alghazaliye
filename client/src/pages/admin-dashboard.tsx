@@ -1,0 +1,365 @@
+import { useState } from 'react';
+import { Link } from 'wouter';
+import { 
+  LayoutDashboard, 
+  Building, 
+  Route, 
+  Bus, 
+  TicketIcon, 
+  BarChart3, 
+  Bell, 
+  UserCircle,
+  Plus,
+  Edit,
+  Trash2,
+  CheckCircle
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useQuery } from '@tanstack/react-query';
+import { useLanguage } from '@/hooks/use-language';
+import { useCurrency } from '@/hooks/use-currency';
+import { CompanyForm } from '@/components/company-form';
+import { RouteForm } from '@/components/route-form';
+import { TripForm } from '@/components/trip-form';
+import { t } from '@/lib/i18n';
+import { type Trip, type Company } from '@shared/schema';
+
+export default function AdminDashboard() {
+  const { language } = useLanguage();
+  const { formatPrice } = useCurrency();
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [showCompanyForm, setShowCompanyForm] = useState(false);
+  const [showRouteForm, setShowRouteForm] = useState(false);
+  const [showTripForm, setShowTripForm] = useState(false);
+
+  const { data: stats, isLoading: statsLoading } = useQuery({
+    queryKey: ['/api/stats'],
+  });
+
+  const { data: trips = [] } = useQuery({
+    queryKey: ['/api/trips'],
+  });
+
+  const { data: companies = [] } = useQuery({
+    queryKey: ['/api/companies'],
+  });
+
+  const { data: bookings = [] } = useQuery({
+    queryKey: ['/api/bookings'],
+  });
+
+  const navItems = [
+    { id: 'dashboard', label: t('dashboard', language), icon: LayoutDashboard },
+    { id: 'companies', label: t('companies', language), icon: Building },
+    { id: 'routes', label: t('routes', language), icon: Route },
+    { id: 'trips', label: t('trips', language), icon: Bus },
+    { id: 'bookings', label: t('bookings', language), icon: TicketIcon },
+    { id: 'reports', label: t('reports', language), icon: BarChart3 },
+  ];
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return (
+          <div className="space-y-8">
+            {/* Statistics Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card data-testid="stat-available-trips">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-2 bg-blue-500 bg-opacity-10 rounded-lg">
+                      <Bus className="w-6 h-6 text-blue-500" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('availableTripsCount', language)}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {statsLoading ? '...' : stats?.availableTrips || 0}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="stat-total-bookings">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-2 bg-green-500 bg-opacity-10 rounded-lg">
+                      <TicketIcon className="w-6 h-6 text-green-500" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('totalBookings', language)}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {statsLoading ? '...' : stats?.totalBookings || 0}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="stat-revenue">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-2 bg-orange-500 bg-opacity-10 rounded-lg">
+                      <BarChart3 className="w-6 h-6 text-orange-500" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('revenue', language)}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {statsLoading ? '...' : formatPrice(
+                          stats?.totalRevenue?.SAR?.toString() || '0',
+                          stats?.totalRevenue?.YER?.toString() || '0'
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card data-testid="stat-companies">
+                <CardContent className="p-6">
+                  <div className="flex items-center">
+                    <div className="p-2 bg-purple-500 bg-opacity-10 rounded-lg">
+                      <Building className="w-6 h-6 text-purple-500" />
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('totalCompanies', language)}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {statsLoading ? '...' : stats?.totalCompanies || 0}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Charts and Tables */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Recent Bookings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Recent Bookings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full" data-testid="recent-bookings-table">
+                      <thead>
+                        <tr className="border-b">
+                          <th className="text-left text-sm font-medium text-gray-500 pb-2">Booking ID</th>
+                          <th className="text-left text-sm font-medium text-gray-500 pb-2">Amount</th>
+                          <th className="text-left text-sm font-medium text-gray-500 pb-2">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200">
+                        {bookings.slice(0, 5).map((booking: any) => (
+                          <tr key={booking.id} data-testid={`booking-row-${booking.id}`}>
+                            <td className="py-2 text-sm font-medium text-gray-900">
+                              #{booking.bookingReference}
+                            </td>
+                            <td className="py-2 text-sm text-gray-600">
+                              {booking.totalAmount} {booking.currency}
+                            </td>
+                            <td className="py-2">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                booking.status === 'confirmed' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-yellow-100 text-yellow-800'
+                              }`}>
+                                {booking.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Trip Management */}
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle>Trip Management</CardTitle>
+                  <Button 
+                    className="btn-primary-orange"
+                    size="sm"
+                    onClick={() => setShowTripForm(true)}
+                    data-testid="button-add-trip"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t('addTrip', language)}
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {trips.slice(0, 5).map((trip: Trip) => {
+                      const company = companies.find((c: Company) => c.id === trip.companyId);
+                      return (
+                        <div key={trip.id} className="flex justify-between items-center p-4 border rounded-lg" data-testid={`trip-item-${trip.id}`}>
+                          <div>
+                            <h4 className="font-medium text-gray-900">
+                              {trip.departureCity} → {trip.arrivalCity}
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              {company?.name} • {new Date(trip.departureDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span className="text-sm text-green-600">
+                              <CheckCircle className="w-4 h-4 inline mr-1" />
+                              {trip.status}
+                            </span>
+                            <Button variant="ghost" size="sm" data-testid={`button-edit-trip-${trip.id}`}>
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button variant="ghost" size="sm" data-testid={`button-delete-trip-${trip.id}`}>
+                              <Trash2 className="w-4 h-4 text-red-600" />
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
+      case 'companies':
+        return (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-gray-900">{t('companies', language)}</h2>
+              <Button 
+                className="btn-primary-orange"
+                onClick={() => setShowCompanyForm(true)}
+                data-testid="button-add-company"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                {t('addCompany', language)}
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {companies.map((company: Company) => (
+                <Card key={company.id} data-testid={`company-card-${company.id}`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4 mb-4">
+                      <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                        {company.logo ? (
+                          <img src={company.logo} alt={company.name} className="w-8 h-8 object-contain" />
+                        ) : (
+                          <Building className="w-6 h-6 text-gray-500" />
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{company.name}</h3>
+                        <p className="text-sm text-gray-500">{company.description}</p>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2">
+                      <Button variant="outline" size="sm" data-testid={`button-edit-company-${company.id}`}>
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" data-testid={`button-delete-company-${company.id}`}>
+                        <Trash2 className="w-4 h-4 text-red-600" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div className="text-center py-8" data-testid="tab-content-placeholder">
+            <p className="text-gray-500">Content for {activeTab} tab will be implemented here.</p>
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Admin Navigation */}
+      <nav className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <Link href="/">
+                <h1 className="text-2xl font-bold text-primary-blue cursor-pointer" data-testid="admin-logo">
+                  BusGo Admin
+                </h1>
+              </Link>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" size="sm" data-testid="button-notifications">
+                <Bell className="w-5 h-5" />
+              </Button>
+              <Button variant="ghost" size="sm" data-testid="button-profile">
+                <UserCircle className="w-6 h-6" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <div className="w-64 bg-white shadow-sm h-screen sticky top-16">
+          <nav className="mt-5">
+            <div className="px-2 space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full text-left group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                      activeTab === item.id
+                        ? 'bg-primary-blue-light text-primary-blue'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                    }`}
+                    data-testid={`nav-${item.id}`}
+                  >
+                    <Icon className="w-5 h-5 mr-3" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 p-8" data-testid="admin-main-content">
+          {renderTabContent()}
+        </div>
+      </div>
+
+      {/* Modals */}
+      {showCompanyForm && (
+        <CompanyForm
+          onClose={() => setShowCompanyForm(false)}
+          onSuccess={() => setShowCompanyForm(false)}
+        />
+      )}
+
+      {showRouteForm && (
+        <RouteForm
+          onClose={() => setShowRouteForm(false)}
+          onSuccess={() => setShowRouteForm(false)}
+        />
+      )}
+
+      {showTripForm && (
+        <TripForm
+          onClose={() => setShowTripForm(false)}
+          onSuccess={() => setShowTripForm(false)}
+        />
+      )}
+    </div>
+  );
+}

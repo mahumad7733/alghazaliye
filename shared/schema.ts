@@ -1,0 +1,106 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, timestamp, decimal, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const companies = pgTable("companies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  logo: text("logo"),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const routes = pgTable("routes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  departureCities: text("departure_cities").array().notNull(),
+  arrivalCity: text("arrival_city").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const trips = pgTable("trips", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: varchar("company_id").notNull(),
+  routeId: varchar("route_id").notNull(),
+  departureCity: text("departure_city").notNull(),
+  arrivalCity: text("arrival_city").notNull(),
+  departureDateTime: timestamp("departure_date_time").notNull(),
+  arrivalDateTime: timestamp("arrival_date_time").notNull(),
+  priceYER: decimal("price_yer", { precision: 10, scale: 2 }).notNull(),
+  priceSAR: decimal("price_sar", { precision: 10, scale: 2 }).notNull(),
+  totalSeats: integer("total_seats").notNull().default(40),
+  busLayout: jsonb("bus_layout").notNull(), // Seat configuration
+  status: text("status").notNull().default("available"), // available, completed, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const bookings = pgTable("bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tripId: varchar("trip_id").notNull(),
+  passengerDetails: jsonb("passenger_details").notNull(), // Array of passenger info
+  selectedSeats: text("selected_seats").array().notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  currency: text("currency").notNull(), // SAR or YER
+  paymentMethod: text("payment_method").notNull(),
+  status: text("status").notNull().default("confirmed"), // confirmed, cancelled
+  bookingReference: text("booking_reference").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas
+export const insertCompanySchema = createInsertSchema(companies).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertRouteSchema = createInsertSchema(routes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTripSchema = createInsertSchema(trips).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBookingSchema = createInsertSchema(bookings).omit({
+  id: true,
+  createdAt: true,
+  bookingReference: true,
+});
+
+// Types
+export type Company = typeof companies.$inferSelect;
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+
+export type Route = typeof routes.$inferSelect;
+export type InsertRoute = z.infer<typeof insertRouteSchema>;
+
+export type Trip = typeof trips.$inferSelect;
+export type InsertTrip = z.infer<typeof insertTripSchema>;
+
+export type Booking = typeof bookings.$inferSelect;
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
+
+// Additional types for frontend
+export type SeatLayout = {
+  rows: number;
+  seatsPerRow: number;
+  aisleAfter: number[];
+  occupiedSeats: string[];
+};
+
+export type PassengerDetail = {
+  seatNumber: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  idNumber: string;
+};
+
+export type TripSearchParams = {
+  departureCity?: string;
+  arrivalCity?: string;
+  departureDate?: string;
+};
