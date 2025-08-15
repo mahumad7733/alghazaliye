@@ -42,6 +42,31 @@ function Router() {
         ) : (
           <>
             <Route path="/" component={Home} />
+            <Route path="/admin">
+              {() => {
+                if (!isAdmin) {
+                  return (
+                    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                      <div className="text-center max-w-md mx-4">
+                        <h1 className="text-2xl font-bold text-gray-900 mb-4">
+                          {language === 'ar' ? 'غير مصرح لك' : 'Access Denied'}
+                        </h1>
+                        <p className="text-gray-600 mb-6">
+                          {language === 'ar' ? 'تحتاج إلى صلاحيات مدير للوصول إلى لوحة التحكم.' : 'You need admin privileges to access the dashboard.'}
+                        </p>
+                        <a 
+                          href="/" 
+                          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                        >
+                          {language === 'ar' ? 'العودة للرئيسية' : 'Back to Home'}
+                        </a>
+                      </div>
+                    </div>
+                  );
+                }
+                return <AdminDashboard />;
+              }}
+            </Route>
             <Route path="/admin-dashboard">
               {() => {
                 if (!isAdmin) {
