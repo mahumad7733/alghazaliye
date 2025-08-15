@@ -73,32 +73,40 @@ export const insertTripSchema = createInsertSchema(trips).omit({
   createdAt: true,
 });
 
+export const insertCitySchema = createInsertSchema(cities).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertBookingSchema = createInsertSchema(bookings).omit({
   id: true,
   createdAt: true,
   bookingReference: true,
 });
 
-export const insertCitySchema = createInsertSchema(cities).omit({
-  id: true,
-  createdAt: true,
-});
-
 // Types
 export type Company = typeof companies.$inferSelect;
-export type InsertCompany = z.infer<typeof insertCompanySchema>;
-
 export type Route = typeof routes.$inferSelect;
-export type InsertRoute = z.infer<typeof insertRouteSchema>;
-
 export type Trip = typeof trips.$inferSelect;
-export type InsertTrip = z.infer<typeof insertTripSchema>;
-
+export type City = typeof cities.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
+
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+export type InsertRoute = z.infer<typeof insertRouteSchema>;
+export type InsertTrip = z.infer<typeof insertTripSchema>;
+export type InsertCity = z.infer<typeof insertCitySchema>;
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
 
-export type City = typeof cities.$inferSelect;
-export type InsertCity = z.infer<typeof insertCitySchema>;
+// Stats interface for admin dashboard
+export interface DashboardStats {
+  availableTrips: number;
+  totalBookings: number;
+  totalRevenue: {
+    SAR: number;
+    YER: number;
+  };
+  totalCompanies: number;
+}
 
 // Additional types for frontend
 export type SeatLayout = {
@@ -114,6 +122,12 @@ export type PassengerDetail = {
   lastName: string;
   phoneNumber: string;
   idNumber: string;
+};
+
+export type TripSearchParams = {
+  departureCity?: string;
+  arrivalCity?: string;
+  departureDate?: string;
 };
 
 export type TripSearchParams = {

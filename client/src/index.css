@@ -222,7 +222,97 @@
   [dir="rtl"] .lucide-arrow-left,
   [dir="rtl"] .lucide-chevron-left,
   [dir="rtl"] .lucide-chevrons-left,
-  [dir="rtl"] .lucide-external-link,
+  [dir="rtl"] .lucide-external-link {
+    transform: scaleX(-1);
+  }
+
+  /* Enhanced RTL form support */
+  [dir="rtl"] .form-field {
+    text-align: right;
+  }
+
+  [dir="rtl"] .form-label {
+    text-align: right;
+  }
+
+  [dir="rtl"] input[type="text"],
+  [dir="rtl"] input[type="email"],
+  [dir="rtl"] input[type="password"],
+  [dir="rtl"] input[type="search"],
+  [dir="rtl"] textarea,
+  [dir="rtl"] select {
+    text-align: right;
+    padding-right: 0.75rem;
+    padding-left: 2.5rem;
+  }
+
+  /* RTL table improvements */
+  [dir="rtl"] table th,
+  [dir="rtl"] table td {
+    text-align: right;
+  }
+
+  [dir="rtl"] table th:first-child,
+  [dir="rtl"] table td:first-child {
+    padding-right: 1.5rem;
+    padding-left: 0.75rem;
+  }
+
+  /* RTL navigation improvements */
+  [dir="rtl"] .nav-item {
+    justify-content: flex-end;
+  }
+
+  [dir="rtl"] .sidebar {
+    border-left: 1px solid var(--border);
+    border-right: none;
+  }
+
+  /* RTL card improvements */
+  [dir="rtl"] .card-header {
+    text-align: right;
+  }
+
+  [dir="rtl"] .card-content {
+    text-align: right;
+  }
+
+  /* Better RTL spacing for buttons */
+  [dir="rtl"] .btn-with-icon {
+    flex-direction: row-reverse;
+  }
+
+  [dir="rtl"] .btn-with-icon .icon {
+    margin-left: 0.5rem;
+    margin-right: 0;
+  }
+
+  /* RTL flex improvements */
+  [dir="rtl"] .flex-between {
+    flex-direction: row-reverse;
+  }
+
+  /* Better Arabic number spacing */
+  [dir="rtl"] .number-display {
+    font-family: var(--font-sans);
+    direction: ltr;
+    text-align: left;
+    display: inline-block;
+  }
+
+  /* Improved dialog RTL support */
+  [dir="rtl"] .dialog-content {
+    text-align: right;
+  }
+
+  /* Better grid layout for RTL */
+  [dir="rtl"] .grid-rtl {
+    direction: ltr;
+  }
+
+  [dir="rtl"] .grid-rtl > * {
+    direction: rtl;
+  }
   [dir="rtl"] .lucide-log-out,
   [dir="rtl"] .lucide-log-in,
   [dir="rtl"] .lucide-play,

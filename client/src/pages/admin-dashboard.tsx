@@ -26,7 +26,7 @@ import { TripForm } from '@/components/trip-form';
 import { CityForm } from '@/components/city-form';
 import { AdminLoginInfo } from '@/components/admin-login-info';
 import { t } from '@/lib/i18n';
-import { type Trip, type Company, type City } from '@shared/schema';
+import { type Trip, type Company, type City, type Booking, type DashboardStats } from '@shared/schema';
 
 export default function AdminDashboard() {
   const { language, isRTL } = useLanguage();
@@ -50,23 +50,23 @@ export default function AdminDashboard() {
     }
   }, [language, isRTL]);
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ['/api/stats'],
   });
 
-  const { data: trips = [] } = useQuery({
+  const { data: trips = [] } = useQuery<Trip[]>({
     queryKey: ['/api/trips'],
   });
 
-  const { data: companies = [] } = useQuery({
+  const { data: companies = [] } = useQuery<Company[]>({
     queryKey: ['/api/companies'],
   });
 
-  const { data: bookings = [] } = useQuery({
+  const { data: bookings = [] } = useQuery<Booking[]>({
     queryKey: ['/api/bookings'],
   });
 
-  const { data: cities = [] } = useQuery({
+  const { data: cities = [] } = useQuery<City[]>({
     queryKey: ['/api/cities'],
   });
 
@@ -189,7 +189,7 @@ export default function AdminDashboard() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {bookings.slice(0, 5).map((booking: any) => (
+                        {bookings.slice(0, 5).map((booking) => (
                           <tr key={booking.id} data-testid={`booking-row-${booking.id}`}>
                             <td className={`py-2 text-sm font-medium text-gray-900 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
                               #{booking.bookingReference}
@@ -235,8 +235,8 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {trips.slice(0, 5).map((trip: Trip) => {
-                      const company = companies.find((c: Company) => c.id === trip.companyId);
+                    {trips.slice(0, 5).map((trip) => {
+                      const company = companies.find((c) => c.id === trip.companyId);
                       return (
                         <div key={trip.id} className={`flex ${isRTL ? 'flex-row-reverse' : ''} justify-between items-center p-4 border rounded-lg`} data-testid={`trip-item-${trip.id}`}>
                           <div className={isRTL ? 'text-right' : ''}>
@@ -286,7 +286,7 @@ export default function AdminDashboard() {
               </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {companies.map((company: Company) => (
+              {companies.map((company) => (
                 <Card key={company.id} data-testid={`company-card-${company.id}`}>
                   <CardContent className="p-6">
                     <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'} mb-4`}>
@@ -393,15 +393,15 @@ export default function AdminDashboard() {
       {/* Modals */}
       {showCompanyForm && (
         <CompanyForm
+          isOpen={showCompanyForm}
           onClose={() => setShowCompanyForm(false)}
-          onSuccess={() => setShowCompanyForm(false)}
         />
       )}
 
       {showRouteForm && (
         <RouteForm
+          isOpen={showRouteForm}
           onClose={() => setShowRouteForm(false)}
-          onSuccess={() => setShowRouteForm(false)}
         />
       )}
 
