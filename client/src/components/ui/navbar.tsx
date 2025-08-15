@@ -46,9 +46,11 @@ export function Navbar() {
                 <a href="#" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-help">
                   {t('help', language)}
                 </a>
-                <Link href="/admin" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-admin">
-                  لوحة التحكم
-                </Link>
+                {isAuthenticated && user?.role === 'admin' && (
+                  <Link href="/admin" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-admin">
+                    لوحة التحكم
+                  </Link>
+                )}
               </div>
             </div>
           </div>
@@ -91,6 +93,15 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
+            {/* Admin Dashboard Button - Direct Access */}
+            {isAuthenticated && user?.role === 'admin' && (
+              <Link href="/admin">
+                <Button variant="outline" className="border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white" size="sm" data-testid="button-admin-direct">
+                  {language === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}
+                </Button>
+              </Link>
+            )}
+
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -107,16 +118,6 @@ export function Navbar() {
                     <span className="text-sm text-gray-600">{user.email}</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  {user.role === 'admin' && (
-                    <>
-                      <DropdownMenuItem asChild>
-                        <Link href="/admin" className="w-full">
-                          <span>{language === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
                   <DropdownMenuItem onClick={handleLogout} data-testid="button-logout">
                     <LogOut className="w-4 h-4 mr-2" />
                     <span>{language === 'ar' ? 'تسجيل الخروج' : 'Logout'}</span>
@@ -124,7 +125,7 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button className="btn-primary-orange" size="sm" data-testid="button-signin">
+              <Button className="btn-primary-orange" size="sm" data-testid="button-signin" onClick={() => window.location.href = '/api/login'}>
                 {t('signIn', language)}
               </Button>
             )}
