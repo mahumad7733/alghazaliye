@@ -22,6 +22,8 @@ import {
   type SeatLayout,
   type DashboardStats,
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, gte } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -226,6 +228,8 @@ export class MemStorage implements IStorage {
     const company: Company = {
       ...insertCompany,
       id,
+      logo: insertCompany.logo || null,
+      description: insertCompany.description || null,
       createdAt: new Date(),
     };
     this.companies.set(id, company);
@@ -318,6 +322,7 @@ export class MemStorage implements IStorage {
     const trip: Trip = {
       ...insertTrip,
       id,
+      status: insertTrip.status || 'available',
       createdAt: new Date(),
     };
     this.trips.set(id, trip);
@@ -365,6 +370,7 @@ export class MemStorage implements IStorage {
     const booking: Booking = {
       ...insertBooking,
       id,
+      status: insertBooking.status || 'pending',
       bookingReference,
       createdAt: new Date(),
     };
@@ -399,6 +405,7 @@ export class MemStorage implements IStorage {
     const city: City = {
       ...insertCity,
       id,
+      isActive: insertCity.isActive !== undefined ? insertCity.isActive : true,
       createdAt: new Date(),
     };
     this.cities.set(id, city);
@@ -485,4 +492,252 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// PostgreSQL Database Storage Implementation
+class DbStorage implements IStorage {
+  async getCompanies(): Promise<Company[]> {
+    const result = await db.select().from(companies);
+    return result;
+  }
+
+  async getCompany(id: string): Promise<Company | undefined> {
+    const result = await db.select().from(companies).where(eq(companies.id, id));
+    return result[0];
+  }
+
+  async createCompany(insertCompany: InsertCompany): Promise<Company> {
+    const result = await db.insert(companies).values(insertCompany).returning();
+    return result[0];
+  }
+
+  async updateCompany(id: string, updateData: Partial<InsertCompany>): Promise<Company | undefined> {
+    const result = await db.update(companies).set(updateData).where(eq(companies.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteCompany(id: string): Promise<boolean> {
+    const result = await db.delete(companies).where(eq(companies.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getRoutes(): Promise<Route[]> {
+    const result = await db.select().from(routes);
+    return result;
+  }
+
+  async getRoute(id: string): Promise<Route | undefined> {
+    const result = await db.select().from(routes).where(eq(routes.id, id));
+    return result[0];
+  }
+
+  async createRoute(insertRoute: InsertRoute): Promise<Route> {
+    const result = await db.insert(routes).values(insertRoute).returning();
+    return result[0];
+  }
+
+  async updateRoute(id: string, updateData: Partial<InsertRoute>): Promise<Route | undefined> {
+    const result = await db.update(routes).set(updateData).where(eq(routes.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteRoute(id: string): Promise<boolean> {
+    const result = await db.delete(routes).where(eq(routes.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getTrips(): Promise<Trip[]> {
+    const result = await db.select().from(trips);
+    return result;
+  }
+
+  async getTripsBySearch(params: TripSearchParams): Promise<Trip[]> {
+    let query = db.select().from(trips);
+    
+    if (params.fromCity) {
+      query = query.where(eq(trips.departureCity, params.fromCity));
+    }
+    
+    if (params.toCity) {
+      query = query.where(eq(trips.arrivalCity, params.toCity));
+    }
+    
+    if (params.departureDate) {
+      query = query.where(gte(trips.departureDatetime, new Date(params.departureDate)));
+    }
+    
+    const result = await query;
+    return result;
+  }
+
+  async getTrip(id: string): Promise<Trip | undefined> {
+    const result = await db.select().from(trips).where(eq(trips.id, id));
+    return result[0];
+  }
+
+  async createTrip(insertTrip: InsertTrip): Promise<Trip> {
+    const result = await db.insert(trips).values(insertTrip).returning();
+    return result[0];
+  }
+
+  async updateTrip(id: string, updateData: Partial<InsertTrip>): Promise<Trip | undefined> {
+    const result = await db.update(trips).set(updateData).where(eq(trips.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTrip(id: string): Promise<boolean> {
+    const result = await db.delete(trips).where(eq(trips.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getTripWithDetails(id: string): Promise<(Trip & { company: Company; route: Route }) | undefined> {
+    const result = await db
+      .select()
+      .from(trips)
+      .leftJoin(companies, eq(companies.id, trips.companyId))
+      .leftJoin(routes, eq(routes.id, trips.routeId))
+      .where(eq(trips.id, id));
+    
+    if (!result[0] || !result[0].companies || !result[0].routes) return undefined;
+    
+    return {
+      ...result[0].trips,
+      company: result[0].companies,
+      route: result[0].routes,
+    };
+  }
+
+  async getBookings(): Promise<Booking[]> {
+    const result = await db.select().from(bookings);
+    return result;
+  }
+
+  async getBooking(id: string): Promise<Booking | undefined> {
+    const result = await db.select().from(bookings).where(eq(bookings.id, id));
+    return result[0];
+  }
+
+  async createBooking(insertBooking: InsertBooking): Promise<Booking> {
+    const result = await db.insert(bookings).values(insertBooking).returning();
+    return result[0];
+  }
+
+  async updateBooking(id: string, updateData: Partial<InsertBooking>): Promise<Booking | undefined> {
+    const result = await db.update(bookings).set(updateData).where(eq(bookings.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteBooking(id: string): Promise<boolean> {
+    const result = await db.delete(bookings).where(eq(bookings.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getCities(): Promise<City[]> {
+    const result = await db.select().from(cities);
+    return result;
+  }
+
+  async getCity(id: string): Promise<City | undefined> {
+    const result = await db.select().from(cities).where(eq(cities.id, id));
+    return result[0];
+  }
+
+  async createCity(insertCity: InsertCity): Promise<City> {
+    const result = await db.insert(cities).values(insertCity).returning();
+    return result[0];
+  }
+
+  async updateCity(id: string, updateData: Partial<InsertCity>): Promise<City | undefined> {
+    const result = await db.update(cities).set(updateData).where(eq(cities.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteCity(id: string): Promise<boolean> {
+    const result = await db.delete(cities).where(eq(cities.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getActiveCities(): Promise<City[]> {
+    const result = await db.select().from(cities).where(eq(cities.isActive, true));
+    return result;
+  }
+
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    if (!userData.id) {
+      const result = await db.insert(users).values(userData).returning();
+      return result[0];
+    }
+    
+    const existing = await this.getUser(userData.id);
+    if (existing) {
+      const result = await db.update(users).set(userData).where(eq(users.id, userData.id)).returning();
+      return result[0];
+    } else {
+      const result = await db.insert(users).values(userData).returning();
+      return result[0];
+    }
+  }
+
+  async getUsers(): Promise<User[]> {
+    const result = await db.select().from(users);
+    return result;
+  }
+
+  async updateUserRole(id: string, role: string): Promise<User | undefined> {
+    const result = await db.update(users).set({ role }).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  async getStats(): Promise<DashboardStats> {
+    try {
+      const [tripsResult, bookingsResult, companiesResult, revenueResult] = await Promise.all([
+        db.execute(`SELECT COUNT(*) as count FROM trips WHERE status = 'available'`),
+        db.execute(`SELECT COUNT(*) as count FROM bookings`),
+        db.execute(`SELECT COUNT(*) as count FROM companies`),
+        db.execute(`
+          SELECT 
+            currency,
+            SUM(total_amount::decimal) as total
+          FROM bookings 
+          WHERE status = 'confirmed'
+          GROUP BY currency
+        `)
+      ]);
+
+      const availableTrips = Number(tripsResult.rows[0]?.count || 0);
+      const totalBookings = Number(bookingsResult.rows[0]?.count || 0);
+      const totalCompanies = Number(companiesResult.rows[0]?.count || 0);
+
+      let totalRevenueSAR = 0;
+      let totalRevenueYER = 0;
+
+      for (const row of revenueResult.rows) {
+        if (row.currency === 'SAR') {
+          totalRevenueSAR = Number(row.total || 0);
+        } else if (row.currency === 'YER') {
+          totalRevenueYER = Number(row.total || 0);
+        }
+      }
+
+      return {
+        availableTrips,
+        totalBookings,
+        totalRevenue: { SAR: totalRevenueSAR, YER: totalRevenueYER },
+        totalCompanies,
+      };
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+      return {
+        availableTrips: 0,
+        totalBookings: 0,
+        totalRevenue: { SAR: 0, YER: 0 },
+        totalCompanies: 0,
+      };
+    }
+  }
+}
+
+export const storage = new DbStorage();
