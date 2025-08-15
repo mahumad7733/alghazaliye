@@ -22,11 +22,12 @@ import { useCurrency } from '@/hooks/use-currency';
 import { CompanyForm } from '@/components/company-form';
 import { RouteForm } from '@/components/route-form';
 import { TripForm } from '@/components/trip-form';
+import { AdminLoginInfo } from '@/components/admin-login-info';
 import { t } from '@/lib/i18n';
 import { type Trip, type Company } from '@shared/schema';
 
 export default function AdminDashboard() {
-  const { language } = useLanguage();
+  const { language, isRTL } = useLanguage();
   const { formatPrice } = useCurrency();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showCompanyForm, setShowCompanyForm] = useState(false);
@@ -67,12 +68,14 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Card data-testid="stat-available-trips">
                 <CardContent className="p-6">
-                  <div className="flex items-center">
+                  <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <div className="p-2 bg-blue-500 bg-opacity-10 rounded-lg">
                       <Bus className="w-6 h-6 text-blue-500" />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-sm font-medium text-gray-600">{t('availableTripsCount', language)}</p>
+                    <div className={`${isRTL ? 'mr-4 text-right' : 'ml-4'}`}>
+                      <p className={`text-sm font-medium text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {t('availableTripsCount', language)}
+                      </p>
                       <p className="text-2xl font-bold text-gray-900">
                         {statsLoading ? '...' : stats?.availableTrips || 0}
                       </p>
@@ -83,12 +86,14 @@ export default function AdminDashboard() {
 
               <Card data-testid="stat-total-bookings">
                 <CardContent className="p-6">
-                  <div className="flex items-center">
+                  <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <div className="p-2 bg-green-500 bg-opacity-10 rounded-lg">
                       <TicketIcon className="w-6 h-6 text-green-500" />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-sm font-medium text-gray-600">{t('totalBookings', language)}</p>
+                    <div className={`${isRTL ? 'mr-4 text-right' : 'ml-4'}`}>
+                      <p className={`text-sm font-medium text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {t('totalBookings', language)}
+                      </p>
                       <p className="text-2xl font-bold text-gray-900">
                         {statsLoading ? '...' : stats?.totalBookings || 0}
                       </p>
@@ -99,12 +104,14 @@ export default function AdminDashboard() {
 
               <Card data-testid="stat-revenue">
                 <CardContent className="p-6">
-                  <div className="flex items-center">
+                  <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <div className="p-2 bg-orange-500 bg-opacity-10 rounded-lg">
                       <BarChart3 className="w-6 h-6 text-orange-500" />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-sm font-medium text-gray-600">{t('revenue', language)}</p>
+                    <div className={`${isRTL ? 'mr-4 text-right' : 'ml-4'}`}>
+                      <p className={`text-sm font-medium text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {t('revenue', language)}
+                      </p>
                       <p className="text-2xl font-bold text-gray-900">
                         {statsLoading ? '...' : formatPrice(
                           stats?.totalRevenue?.SAR?.toString() || '0',
@@ -118,12 +125,14 @@ export default function AdminDashboard() {
 
               <Card data-testid="stat-companies">
                 <CardContent className="p-6">
-                  <div className="flex items-center">
+                  <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
                     <div className="p-2 bg-purple-500 bg-opacity-10 rounded-lg">
                       <Building className="w-6 h-6 text-purple-500" />
                     </div>
-                    <div className="ml-4">
-                      <p className="text-sm font-medium text-gray-600">{t('totalCompanies', language)}</p>
+                    <div className={`${isRTL ? 'mr-4 text-right' : 'ml-4'}`}>
+                      <p className={`text-sm font-medium text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {t('totalCompanies', language)}
+                      </p>
                       <p className="text-2xl font-bold text-gray-900">
                         {statsLoading ? '...' : stats?.totalCompanies || 0}
                       </p>
@@ -138,16 +147,24 @@ export default function AdminDashboard() {
               {/* Recent Bookings */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Recent Bookings</CardTitle>
+                  <CardTitle className={`${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                    {language === 'ar' ? 'الحجوزات الأخيرة' : 'Recent Bookings'}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="overflow-x-auto">
                     <table className="min-w-full" data-testid="recent-bookings-table">
                       <thead>
                         <tr className="border-b">
-                          <th className="text-left text-sm font-medium text-gray-500 pb-2">Booking ID</th>
-                          <th className="text-left text-sm font-medium text-gray-500 pb-2">Amount</th>
-                          <th className="text-left text-sm font-medium text-gray-500 pb-2">Status</th>
+                          <th className={`${isRTL ? 'text-right arabic-spacing' : 'text-left'} text-sm font-medium text-gray-500 pb-2`}>
+                            {language === 'ar' ? 'رقم الحجز' : 'Booking ID'}
+                          </th>
+                          <th className={`${isRTL ? 'text-right arabic-spacing' : 'text-left'} text-sm font-medium text-gray-500 pb-2`}>
+                            {language === 'ar' ? 'المبلغ' : 'Amount'}
+                          </th>
+                          <th className={`${isRTL ? 'text-right arabic-spacing' : 'text-left'} text-sm font-medium text-gray-500 pb-2`}>
+                            {language === 'ar' ? 'الحالة' : 'Status'}
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
@@ -229,22 +246,24 @@ export default function AdminDashboard() {
       case 'companies':
         return (
           <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">{t('companies', language)}</h2>
+            <div className={`flex justify-between items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <h2 className={`text-2xl font-bold text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                {t('companies', language)}
+              </h2>
               <Button 
                 className="btn-primary-orange"
                 onClick={() => setShowCompanyForm(true)}
                 data-testid="button-add-company"
               >
-                <Plus className="w-4 h-4 mr-2" />
-                {t('addCompany', language)}
+                <Plus className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                <span className={isRTL ? 'arabic-spacing' : ''}>{t('addCompany', language)}</span>
               </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {companies.map((company: Company) => (
                 <Card key={company.id} data-testid={`company-card-${company.id}`}>
                   <CardContent className="p-6">
-                    <div className="flex items-center space-x-4 mb-4">
+                    <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'} mb-4`}>
                       <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
                         {company.logo ? (
                           <img src={company.logo} alt={company.name} className="w-8 h-8 object-contain" />
@@ -252,12 +271,16 @@ export default function AdminDashboard() {
                           <Building className="w-6 h-6 text-gray-500" />
                         )}
                       </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900">{company.name}</h3>
-                        <p className="text-sm text-gray-500">{company.description}</p>
+                      <div className={isRTL ? 'text-right' : ''}>
+                        <h3 className={`font-semibold text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                          {company.name}
+                        </h3>
+                        <p className={`text-sm text-gray-500 ${isRTL ? 'arabic-spacing' : ''}`}>
+                          {company.description}
+                        </p>
                       </div>
                     </div>
-                    <div className="flex space-x-2">
+                    <div className={`flex ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
                       <Button variant="outline" size="sm" data-testid={`button-edit-company-${company.id}`}>
                         <Edit className="w-4 h-4" />
                       </Button>
@@ -286,15 +309,15 @@ export default function AdminDashboard() {
       {/* Admin Navigation */}
       <nav className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className={`flex justify-between items-center h-16 ${isRTL ? 'flex-row-reverse' : ''}`}>
             <div className="flex items-center">
               <Link href="/">
-                <h1 className="text-2xl font-bold text-primary-blue cursor-pointer" data-testid="admin-logo">
-                  BusGo Admin
+                <h1 className={`text-2xl font-bold text-primary-blue cursor-pointer ${isRTL ? 'arabic-spacing' : ''}`} data-testid="admin-logo">
+                  {language === 'ar' ? 'إدارة BusGo' : 'BusGo Admin'}
                 </h1>
               </Link>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'}`}>
               <Button variant="ghost" size="sm" data-testid="button-notifications">
                 <Bell className="w-5 h-5" />
               </Button>
@@ -306,7 +329,7 @@ export default function AdminDashboard() {
         </div>
       </nav>
 
-      <div className="flex">
+      <div className={`flex ${isRTL ? 'flex-row-reverse' : ''}`}>
         {/* Sidebar */}
         <div className="w-64 bg-white shadow-sm h-screen sticky top-16">
           <nav className="mt-5">
@@ -317,15 +340,15 @@ export default function AdminDashboard() {
                   <button
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full text-left group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                    className={`w-full ${isRTL ? 'text-right' : 'text-left'} group flex items-center ${isRTL ? 'flex-row-reverse' : ''} px-2 py-2 text-sm font-medium rounded-md transition-colors ${
                       activeTab === item.id
                         ? 'bg-primary-blue-light text-primary-blue'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                     data-testid={`nav-${item.id}`}
                   >
-                    <Icon className="w-5 h-5 mr-3" />
-                    {item.label}
+                    <Icon className={`w-5 h-5 ${isRTL ? 'ml-3' : 'mr-3'}`} />
+                    <span className={isRTL ? 'arabic-spacing' : ''}>{item.label}</span>
                   </button>
                 );
               })}
@@ -335,6 +358,8 @@ export default function AdminDashboard() {
 
         {/* Main Content */}
         <div className="flex-1 p-8" data-testid="admin-main-content">
+          {/* Admin Login Info - Only show on dashboard */}
+          {activeTab === 'dashboard' && <AdminLoginInfo />}
           {renderTabContent()}
         </div>
       </div>

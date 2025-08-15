@@ -41,6 +41,11 @@ export function Navbar() {
                 <a href="#" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-help">
                   {t('help', language)}
                 </a>
+                <Link href="/admin">
+                  <a className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-admin">
+                    {t('admin', language)}
+                  </a>
+                </Link>
               </div>
             </div>
           </div>
