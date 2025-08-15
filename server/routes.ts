@@ -9,12 +9,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
   await setupAuth(app);
 
-  // Authentication routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  // Authentication routes - support both Replit Auth and simple admin login
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      // Check for Replit Auth session first
+      if (req.session?.passport?.user?.claims?.sub) {
+        const userId = req.session.passport.user.claims.sub;
+        const user = await storage.getUser(userId);
+        if (user) {
+          return res.json(user);
+        }
+      }
+      
+      // If no valid session found, return unauthorized
+      res.status(401).json({ message: "Unauthorized" });
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -67,8 +75,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (username === 'admin' && password === 'admin') {
         const adminUser = await storage.getUserByEmail('admin@busgo.com');
         if (adminUser) {
-          // Create a simple session
-          req.session.user = adminUser;
+          // Create a mock Replit-style session for compatibility
+          (req as any).session.passport = {
+            user: {
+              claims: {
+                sub: adminUser.id,
+                email: adminUser.email,
+                name: `${adminUser.firstName} ${adminUser.lastName}`,
+                picture: adminUser.profileImageUrl
+              }
+            }
+          };
           return res.json({ 
             message: "Login successful", 
             user: adminUser 

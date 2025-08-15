@@ -77,15 +77,30 @@ export default function Login() {
             </div>
 
             {/* Admin Login Form */}
-            <form onSubmit={(e) => {
+            <form onSubmit={async (e) => {
               e.preventDefault();
               const formData = new FormData(e.target as HTMLFormElement);
               const username = formData.get('username') as string;
               const password = formData.get('password') as string;
               
-              if (username === 'admin' && password === 'admin') {
-                window.location.href = '/admin';
-              } else {
+              try {
+                const response = await fetch('/api/auth/simple-login', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({ username, password }),
+                });
+
+                if (response.ok) {
+                  // Successful login, redirect to admin panel
+                  window.location.href = '/admin';
+                } else {
+                  // Failed login, show error
+                  setAuthError(true);
+                }
+              } catch (error) {
+                console.error('Login error:', error);
                 setAuthError(true);
               }
             }} className="space-y-4">
