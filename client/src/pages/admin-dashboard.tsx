@@ -27,6 +27,7 @@ import { CityForm } from '@/components/city-form';
 import { AdminLoginInfo } from '@/components/admin-login-info';
 import { t } from '@/lib/i18n';
 import { type Trip, type Company, type City, type Booking, type DashboardStats } from '@shared/schema';
+import UsersManagement from '@/pages/users-management';
 
 export default function AdminDashboard() {
   const { language, isRTL } = useLanguage();
@@ -77,6 +78,7 @@ export default function AdminDashboard() {
     { id: 'routes', label: t('routes', language), icon: Route },
     { id: 'trips', label: t('trips', language), icon: Bus },
     { id: 'bookings', label: t('bookings', language), icon: TicketIcon },
+    { id: 'users', label: language === 'ar' ? 'المستخدمون' : 'Users', icon: User },
     { id: 'reports', label: t('reports', language), icon: BarChart3 },
   ];
 
@@ -403,6 +405,9 @@ export default function AdminDashboard() {
             </div>
           </div>
         );
+
+      case 'users':
+        return <UsersManagement />;
 
       default:
         return (

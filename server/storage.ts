@@ -4,6 +4,7 @@ import {
   trips,
   bookings,
   cities,
+  users,
   type Company,
   type InsertCompany,
   type Route,
@@ -14,8 +15,12 @@ import {
   type InsertBooking,
   type City,
   type InsertCity,
+  type User,
+  type InsertUser,
+  type UpsertUser,
   type TripSearchParams,
   type SeatLayout,
+  type DashboardStats,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -58,13 +63,14 @@ export interface IStorage {
   deleteCity(id: string): Promise<boolean>;
   getActiveCities(): Promise<City[]>;
 
+  // User operations (required for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  getUsers(): Promise<User[]>;
+  updateUserRole(id: string, role: string): Promise<User | undefined>;
+  
   // Statistics
-  getStats(): Promise<{
-    availableTrips: number;
-    totalBookings: number;
-    totalRevenue: { SAR: number; YER: number };
-    totalCompanies: number;
-  }>;
+  getStats(): Promise<DashboardStats>;
 }
 
 export class MemStorage implements IStorage {
@@ -73,6 +79,7 @@ export class MemStorage implements IStorage {
   private trips: Map<string, Trip> = new Map();
   private bookings: Map<string, Booking> = new Map();
   private cities: Map<string, City> = new Map();
+  protected users: Map<string, User> = new Map();
 
   constructor() {
     this.initializeData();
@@ -415,13 +422,45 @@ export class MemStorage implements IStorage {
     return Array.from(this.cities.values()).filter(city => city.isActive);
   }
 
+  // User operations (required for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = this.users.get(userData.id!);
+    
+    const user: User = {
+      ...userData,
+      id: userData.id || randomUUID(),
+      createdAt: existingUser?.createdAt || new Date(),
+      updatedAt: new Date(),
+    } as User;
+    
+    this.users.set(user.id, user);
+    return user;
+  }
+
+  async getUsers(): Promise<User[]> {
+    return Array.from(this.users.values());
+  }
+
+  async updateUserRole(id: string, role: string): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = {
+      ...user,
+      role,
+      updatedAt: new Date(),
+    };
+    
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
   // Statistics
-  async getStats(): Promise<{
-    availableTrips: number;
-    totalBookings: number;
-    totalRevenue: { SAR: number; YER: number };
-    totalCompanies: number;
-  }> {
+  async getStats(): Promise<DashboardStats> {
     const availableTrips = Array.from(this.trips.values()).filter(trip => trip.status === "available").length;
     const totalBookings = this.bookings.size;
     const totalCompanies = this.companies.size;
