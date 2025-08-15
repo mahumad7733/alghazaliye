@@ -30,7 +30,7 @@ import { CompanyForm } from '@/components/company-form';
 import { RouteForm } from '@/components/route-form';
 import { TripForm } from '@/components/trip-form';
 import { CityForm } from '@/components/city-form';
-import { AdminLoginInfo } from '@/components/admin-login-info';
+
 import { t } from '@/lib/i18n';
 import { type Trip, type Company, type City, type Booking, type DashboardStats } from '@shared/schema';
 import UsersManagement from '@/pages/users-management';
@@ -435,13 +435,12 @@ export default function AdminDashboard() {
           </ul>
         </nav>
 
-        {/* User Info & Logout */}
+        {/* Logout Button Only */}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
-          <AdminLoginInfo />
           <Button
             variant="ghost"
             onClick={handleLogout}
-            className={`w-full mt-2 justify-start text-red-600 hover:text-red-700 hover:bg-red-50 ${
+            className={`w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 ${
               isRTL ? 'flex-row-reverse arabic-spacing' : ''
             }`}
             data-testid="button-logout"
