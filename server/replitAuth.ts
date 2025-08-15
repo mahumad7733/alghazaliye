@@ -129,28 +129,6 @@ export async function setupAuth(app: Express) {
   });
 }
 
-// Admin middleware to check if user has admin role
-export const isAdmin: RequestHandler = async (req, res, next) => {
-  try {
-    const user = req.user as any;
-    if (!user || !user.claims) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    const userId = user.claims.sub;
-    const dbUser = await storage.getUser(userId);
-    
-    if (!dbUser || dbUser.role !== "admin") {
-      return res.status(403).json({ message: "Admin access required" });
-    }
-
-    next();
-  } catch (error) {
-    console.error("Admin check error:", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-};
-
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
@@ -197,3 +175,4 @@ export const isAdmin: RequestHandler = async (req, res, next) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
