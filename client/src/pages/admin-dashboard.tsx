@@ -170,19 +170,22 @@ export default function AdminDashboard() {
                       <tbody className="divide-y divide-gray-200">
                         {bookings.slice(0, 5).map((booking: any) => (
                           <tr key={booking.id} data-testid={`booking-row-${booking.id}`}>
-                            <td className="py-2 text-sm font-medium text-gray-900">
+                            <td className={`py-2 text-sm font-medium text-gray-900 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
                               #{booking.bookingReference}
                             </td>
-                            <td className="py-2 text-sm text-gray-600">
+                            <td className={`py-2 text-sm text-gray-600 ${isRTL ? 'text-right' : ''}`}>
                               {booking.totalAmount} {booking.currency}
                             </td>
-                            <td className="py-2">
-                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            <td className={`py-2 ${isRTL ? 'text-right' : ''}`}>
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${isRTL ? 'arabic-spacing' : ''} ${
                                 booking.status === 'confirmed' 
                                   ? 'bg-green-100 text-green-800' 
                                   : 'bg-yellow-100 text-yellow-800'
                               }`}>
-                                {booking.status}
+                                {language === 'ar' ? 
+                                  (booking.status === 'confirmed' ? 'مؤكد' : 'قيد الانتظار') : 
+                                  booking.status
+                                }
                               </span>
                             </td>
                           </tr>
@@ -195,16 +198,18 @@ export default function AdminDashboard() {
 
               {/* Trip Management */}
               <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle>Trip Management</CardTitle>
+                <CardHeader className={`flex ${isRTL ? 'flex-row-reverse' : 'flex-row'} items-center justify-between`}>
+                  <CardTitle className={`${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                    {language === 'ar' ? 'إدارة الرحلات' : 'Trip Management'}
+                  </CardTitle>
                   <Button 
                     className="btn-primary-orange"
                     size="sm"
                     onClick={() => setShowTripForm(true)}
                     data-testid="button-add-trip"
                   >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t('addTrip', language)}
+                    <Plus className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                    <span className={isRTL ? 'arabic-spacing' : ''}>{t('addTrip', language)}</span>
                   </Button>
                 </CardHeader>
                 <CardContent>
@@ -212,16 +217,16 @@ export default function AdminDashboard() {
                     {trips.slice(0, 5).map((trip: Trip) => {
                       const company = companies.find((c: Company) => c.id === trip.companyId);
                       return (
-                        <div key={trip.id} className="flex justify-between items-center p-4 border rounded-lg" data-testid={`trip-item-${trip.id}`}>
-                          <div>
-                            <h4 className="font-medium text-gray-900">
-                              {trip.departureCity} → {trip.arrivalCity}
+                        <div key={trip.id} className={`flex ${isRTL ? 'flex-row-reverse' : ''} justify-between items-center p-4 border rounded-lg`} data-testid={`trip-item-${trip.id}`}>
+                          <div className={isRTL ? 'text-right' : ''}>
+                            <h4 className={`font-medium text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                              {trip.departureCity} ← {trip.arrivalCity}
                             </h4>
-                            <p className="text-sm text-gray-600">
+                            <p className={`text-sm text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
                               {company?.name} • {new Date(trip.departureDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </p>
                           </div>
-                          <div className="flex items-center space-x-2">
+                          <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
                             <span className="text-sm text-green-600">
                               <CheckCircle className="w-4 h-4 inline mr-1" />
                               {trip.status}
@@ -305,12 +310,12 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Admin Navigation */}
       <nav className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className={`flex justify-between items-center h-16 ${isRTL ? 'flex-row-reverse' : ''}`}>
-            <div className="flex items-center">
+            <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
               <Link href="/">
                 <h1 className={`text-2xl font-bold text-primary-blue cursor-pointer ${isRTL ? 'arabic-spacing' : ''}`} data-testid="admin-logo">
                   {language === 'ar' ? 'إدارة BusGo' : 'BusGo Admin'}
@@ -331,7 +336,7 @@ export default function AdminDashboard() {
 
       <div className={`flex ${isRTL ? 'flex-row-reverse' : ''}`}>
         {/* Sidebar */}
-        <div className="w-64 bg-white shadow-sm h-screen sticky top-16">
+        <div className={`w-64 bg-white shadow-sm h-screen sticky top-16 ${isRTL ? 'border-l' : 'border-r'} border-gray-200`}>
           <nav className="mt-5">
             <div className="px-2 space-y-1">
               {navItems.map((item) => {
@@ -340,7 +345,7 @@ export default function AdminDashboard() {
                   <button
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full ${isRTL ? 'text-right' : 'text-left'} group flex items-center ${isRTL ? 'flex-row-reverse' : ''} px-2 py-2 text-sm font-medium rounded-md transition-colors ${
+                    className={`w-full ${isRTL ? 'text-right' : 'text-left'} group flex items-center ${isRTL ? 'flex-row-reverse' : ''} px-3 py-3 text-sm font-medium rounded-md transition-colors ${
                       activeTab === item.id
                         ? 'bg-primary-blue-light text-primary-blue'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
@@ -357,7 +362,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 p-8" data-testid="admin-main-content">
+        <div className={`flex-1 p-8 ${isRTL ? 'text-right' : ''}`} data-testid="admin-main-content">
           {/* Admin Login Info - Only show on dashboard */}
           {activeTab === 'dashboard' && <AdminLoginInfo />}
           {renderTabContent()}
