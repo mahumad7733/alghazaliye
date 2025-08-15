@@ -43,7 +43,7 @@ export default function AdminDashboard() {
   const [showRouteForm, setShowRouteForm] = useState(false);
   const [showTripForm, setShowTripForm] = useState(false);
   const [showCityForm, setShowCityForm] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false); // Start closed on mobile
 
   // Force RTL direction for admin dashboard when Arabic is selected
   useEffect(() => {
@@ -123,6 +123,23 @@ export default function AdminDashboard() {
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
+
+  // Handle sidebar visibility on window resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(true); // Always open on desktop
+      } else {
+        setSidebarOpen(false); // Always closed on mobile
+      }
+    };
+
+    // Set initial state
+    handleResize();
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const renderStatsCards = () => {
     if (statsLoading) {
@@ -349,23 +366,34 @@ export default function AdminDashboard() {
   return (
     <div className={`min-h-screen bg-gray-50 ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Mobile Menu Button */}
-      <div className="lg:hidden fixed top-4 z-50" style={{ [isRTL ? 'right' : 'left']: '1rem' }}>
+      <div className={`lg:hidden fixed top-4 z-50 ${isRTL ? 'right-4' : 'left-4'}`}>
         <Button
           variant="outline"
           size="sm"
           onClick={toggleSidebar}
-          className="bg-white shadow-md"
+          className="bg-white shadow-md hover:shadow-lg"
+          data-testid="button-mobile-menu"
         >
           {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </Button>
       </div>
 
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="mobile-overlay lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          data-testid="mobile-overlay"
+        />
+      )}
+
       {/* Sidebar */}
-      <div className={`fixed inset-y-0 z-40 w-64 bg-white border-gray-200 shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-        isRTL ? 'right-0 border-l' : 'left-0 border-r'
-      } ${
-        sidebarOpen ? 'translate-x-0' : (isRTL ? 'translate-x-full' : '-translate-x-full')
-      }`}>
+      <div 
+        className={`admin-sidebar ${sidebarOpen ? 'open' : ''} shadow-lg ${
+          isRTL ? 'border-l border-gray-200' : 'border-r border-gray-200'
+        }`}
+        data-testid="admin-sidebar"
+      >
         
         {/* Logo */}
         <div className={`p-6 border-b border-gray-200 ${isRTL ? 'text-right' : ''}`}>
@@ -391,7 +419,9 @@ export default function AdminDashboard() {
                       isRTL ? 'flex-row-reverse text-right' : ''
                     } ${
                       isActive
-                        ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
+                        ? isRTL 
+                          ? 'bg-blue-50 text-blue-700 border-l-2 border-blue-700'
+                          : 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                     data-testid={`nav-${item.id}`}
@@ -425,7 +455,7 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className={`transition-all duration-300 ${
         isRTL ? 'lg:mr-64' : 'lg:ml-64'
-      }`}>
+      } ${sidebarOpen && 'lg:blur-none'}`}>
         <div className="p-6 lg:p-8">
           {/* Header */}
           <div className={`mb-8 ${isRTL ? 'text-right' : ''}`}>
