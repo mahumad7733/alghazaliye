@@ -13,7 +13,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { type Route, type Company } from '@shared/schema';
 
 const routeSchema = z.object({
-  companyId: z.string().min(1, 'Company is required'),
+  name: z.string().min(1, 'Route name is required'),
   departureCities: z.array(z.string()).min(1, 'At least one departure city is required'),
   arrivalCity: z.string().min(1, 'Arrival city is required'),
 });
@@ -42,7 +42,7 @@ export function RouteForm({ route, isOpen, onClose }: RouteFormProps) {
   const form = useForm<RouteFormData>({
     resolver: zodResolver(routeSchema),
     defaultValues: {
-      companyId: route?.companyId || '',
+      name: route?.name || '',
       departureCities: route?.departureCities || [],
       arrivalCity: route?.arrivalCity || '',
     },
@@ -53,11 +53,7 @@ export function RouteForm({ route, isOpen, onClose }: RouteFormProps) {
       const url = route ? `/api/routes/${route.id}` : '/api/routes';
       const method = route ? 'PUT' : 'POST';
       
-      return await apiRequest(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
+      return await apiRequest(url, method, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/routes'] });
@@ -93,27 +89,18 @@ export function RouteForm({ route, isOpen, onClose }: RouteFormProps) {
 
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div>
-            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-company">
-              {t('company', language)} *
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-route-name">
+              {t('routeName', language)} *
             </Label>
-            <Select
-              value={form.watch('companyId')}
-              onValueChange={(value) => form.setValue('companyId', value)}
-            >
-              <SelectTrigger className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="select-company">
-                <SelectValue placeholder={t('selectCompany', language)} />
-              </SelectTrigger>
-              <SelectContent>
-                {(companies as Company[] || []).map((company: Company) => (
-                  <SelectItem key={company.id} value={company.id}>
-                    {company.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {form.formState.errors.companyId && (
+            <Input
+              {...form.register('name')}
+              placeholder={t('routeName', language)}
+              className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+              data-testid="input-route-name"
+            />
+            {form.formState.errors.name && (
               <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
-                {form.formState.errors.companyId.message}
+                {form.formState.errors.name.message}
               </p>
             )}
           </div>

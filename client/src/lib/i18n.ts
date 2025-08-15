@@ -89,6 +89,12 @@ export const translations = {
     arrivalCitySelect: "Arrival City",
     selectArrivalCity: "Select arrival city",
     saveRoute: "Save Route",
+    editRoute: "Edit Route",
+    company: "Company",
+    selectCompany: "Select Company",
+    createRoute: "Create Route",
+    updateRoute: "Update Route",
+    saving: "Saving...",
     
     // Common
     loading: "Loading...",
@@ -189,6 +195,12 @@ export const translations = {
     arrivalCitySelect: "مدينة الوصول",
     selectArrivalCity: "اختر مدينة الوصول",
     saveRoute: "حفظ المسار",
+    editRoute: "تعديل المسار",
+    company: "الشركة",
+    selectCompany: "اختر الشركة",
+    createRoute: "إنشاء مسار",
+    updateRoute: "تحديث المسار",
+    saving: "جارٍ الحفظ...",
     
     // Common
     loading: "جارٍ التحميل...",
