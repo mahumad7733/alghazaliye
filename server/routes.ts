@@ -54,6 +54,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Simple login endpoint for admin user
+  app.post('/api/auth/simple-login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Missing username or password" });
+      }
+
+      // Check for admin credentials
+      if (username === 'admin' && password === 'admin') {
+        const adminUser = await storage.getUserByEmail('admin@busgo.com');
+        if (adminUser) {
+          // Create a simple session
+          req.session.user = adminUser;
+          return res.json({ 
+            message: "Login successful", 
+            user: adminUser 
+          });
+        }
+      }
+
+      res.status(401).json({ message: "Invalid credentials" });
+    } catch (error) {
+      console.error("Error during login:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // User management routes (Admin only)
   app.get('/api/users', isAuthenticated, isAdmin, async (_req, res) => {
     try {
