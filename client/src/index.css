@@ -226,6 +226,124 @@
     transform: scaleX(-1);
   }
 
+  /* RTL Admin Sidebar Support */
+  [dir="rtl"] .admin-sidebar {
+    border-left: 1px solid rgb(229 231 235);
+    border-right: none;
+  }
+
+  [dir="ltr"] .admin-sidebar {
+    border-right: 1px solid rgb(229 231 235);
+    border-left: none;
+  }
+
+  /* RTL positioning adjustments for sidebar */
+  [dir="rtl"] .sticky {
+    position: sticky;
+  }
+
+  /* Enhanced margin and padding support for RTL */
+  [dir="rtl"] .ml-3 {
+    margin-left: 0;
+    margin-right: 0.75rem;
+  }
+
+  [dir="rtl"] .mr-4 {
+    margin-right: 0;
+    margin-left: 1rem;
+  }
+
+  [dir="rtl"] .ml-auto {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  [dir="rtl"] .mr-auto {
+    margin-right: 0;
+    margin-left: auto;
+  }
+
+  /* RTL border support */
+  [dir="rtl"] .border-r {
+    border-right: none;
+    border-left: 1px solid rgb(229 231 235);
+  }
+
+  [dir="rtl"] .border-l {
+    border-left: none;
+    border-right: 1px solid rgb(229 231 235);
+  }
+
+  /* RTL shadow positioning */
+  [dir="rtl"] .shadow-sm {
+    box-shadow: -1px 0 3px 0 rgb(0 0 0 / 0.1), -1px 0 2px -1px rgb(0 0 0 / 0.1);
+  }
+
+  /* RTL specific width and positioning fixes */
+  [dir="rtl"] .w-64 {
+    width: 16rem;
+  }
+
+  /* Fix for top positioning in RTL */
+  [dir="rtl"] .top-16 {
+    top: 4rem;
+  }
+
+  /* RTL padding adjustments for navigation */
+  [dir="rtl"] .pr-2 {
+    padding-right: 0.5rem;
+    padding-left: 0;
+  }
+
+  [dir="rtl"] .pl-2 {
+    padding-left: 0;
+    padding-right: 0.5rem;
+  }
+
+  [dir="rtl"] .px-2 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  /* RTL specific icon flips for navigation */
+  [dir="rtl"] .lucide-layout-dashboard,
+  [dir="rtl"] .lucide-building,
+  [dir="rtl"] .lucide-map-pin,
+  [dir="rtl"] .lucide-route,
+  [dir="rtl"] .lucide-bus,
+  [dir="rtl"] .lucide-ticket,
+  [dir="rtl"] .lucide-user,
+  [dir="rtl"] .lucide-bar-chart-3 {
+    transform: none; /* Keep navigation icons normal */
+  }
+
+  /* Better text alignment for RTL navigation */
+  [dir="rtl"] .justify-start {
+    justify-content: flex-start;
+  }
+
+  [dir="rtl"] .leading-relaxed {
+    line-height: 1.625;
+  }
+
+  /* Enhanced RTL support for admin sidebar */
+  [dir="rtl"] .admin-sidebar .space-y-1 > * + * {
+    margin-top: 0.25rem;
+  }
+
+  /* RTL button alignment fixes */
+  [dir="rtl"] button {
+    text-align: inherit;
+  }
+
+  [dir="rtl"] .text-left {
+    text-align: right;
+  }
+
+  [dir="rtl"] .text-right {
+    text-align: right;
+  }
+
   /* Enhanced RTL form support */
   [dir="rtl"] .form-field {
     text-align: right;

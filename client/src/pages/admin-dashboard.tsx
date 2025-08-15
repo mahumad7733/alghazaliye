@@ -446,24 +446,24 @@ export default function AdminDashboard() {
 
       <div className={`flex ${isRTL ? 'flex-row-reverse' : ''}`}>
         {/* Sidebar */}
-        <div className={`w-64 bg-white shadow-sm h-screen sticky top-16 ${isRTL ? 'border-l' : 'border-r'} border-gray-200`}>
-          <nav className="mt-5">
-            <div className="px-2 space-y-1">
+        <div className={`w-64 bg-white shadow-sm h-screen sticky top-16 admin-sidebar`}>
+          <nav className={`mt-5 ${isRTL ? 'pr-2' : 'pl-2'}`}>
+            <div className={`${isRTL ? 'pr-2 pl-2' : 'px-2'} space-y-1`}>
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
                     key={item.id}
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full ${isRTL ? 'text-right' : 'text-left'} group flex items-center ${isRTL ? 'flex-row-reverse' : ''} px-3 py-3 text-sm font-medium rounded-md transition-colors ${
+                    className={`w-full ${isRTL ? 'text-right' : 'text-left'} group flex items-center ${isRTL ? 'flex-row-reverse justify-start' : 'justify-start'} px-3 py-3 text-sm font-medium rounded-md transition-colors ${
                       activeTab === item.id
                         ? 'bg-primary-blue-light text-primary-blue'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                     data-testid={`nav-${item.id}`}
                   >
-                    <Icon className={`w-5 h-5 ${isRTL ? 'ml-3' : 'mr-3'}`} />
-                    <span className={isRTL ? 'arabic-spacing' : ''}>{item.label}</span>
+                    <Icon className={`w-5 h-5 ${isRTL ? 'ml-3 rtl-flip' : 'mr-3'} shrink-0`} />
+                    <span className={`${isRTL ? 'arabic-spacing text-right' : 'text-left'} leading-relaxed`}>{item.label}</span>
                   </button>
                 );
               })}
