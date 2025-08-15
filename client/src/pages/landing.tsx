@@ -33,7 +33,7 @@ export default function Landing() {
               <Button onClick={() => window.location.href = '/signup'} variant="outline" size="lg" className="border-blue-600 text-blue-600 hover:bg-blue-50">
                 إنشاء حساب
               </Button>
-              <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={() => window.location.href = '/login'} size="lg" className="bg-blue-600 hover:bg-blue-700">
                 تسجيل الدخول
               </Button>
             </div>

@@ -1,18 +1,59 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
 import { insertUserSchema } from "@shared/schema";
 import { insertCompanySchema, insertRouteSchema, insertTripSchema, insertBookingSchema, insertCitySchema } from "@shared/schema";
 
-export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup authentication
-  await setupAuth(app);
+// Simple middleware functions
+function isAuthenticated(req: any, res: any, next: any) {
+  if (req.session?.adminUser || req.session?.passport?.user?.claims?.sub) {
+    return next();
+  }
+  res.status(401).json({ message: "Unauthorized" });
+}
 
-  // Authentication routes - support both Replit Auth and simple admin login
+function isAdmin(req: any, res: any, next: any) {
+  const user = req.session?.adminUser || req.session?.passport?.user;
+  if (user && (user.role === 'admin' || user.claims?.role === 'admin')) {
+    return next();
+  }
+  res.status(403).json({ message: "Admin access required" });
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup simple session management for admin login
+  const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
+  const pgStore = connectPg(session);
+  const sessionStore = new pgStore({
+    conString: process.env.DATABASE_URL,
+    createTableIfMissing: false,
+    ttl: sessionTtl,
+    tableName: "sessions",
+  });
+  
+  app.use(session({
+    secret: process.env.SESSION_SECRET || 'busgo-secret-key-2024',
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: sessionTtl,
+    },
+  }));
+
+  // Authentication routes - support simple admin login
   app.get('/api/auth/user', async (req: any, res) => {
     try {
-      // Check for Replit Auth session first
+      // Check for simple admin session
+      if (req.session?.adminUser) {
+        return res.json(req.session.adminUser);
+      }
+      
+      // Check for Replit Auth session as fallback
       if (req.session?.passport?.user?.claims?.sub) {
         const userId = req.session.passport.user.claims.sub;
         const user = await storage.getUser(userId);
@@ -75,17 +116,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (username === 'admin' && password === 'admin') {
         const adminUser = await storage.getUserByEmail('admin@busgo.com');
         if (adminUser) {
-          // Create a mock Replit-style session for compatibility
-          (req as any).session.passport = {
-            user: {
-              claims: {
-                sub: adminUser.id,
-                email: adminUser.email,
-                name: `${adminUser.firstName} ${adminUser.lastName}`,
-                picture: adminUser.profileImageUrl
-              }
-            }
-          };
+          // Store admin user in simple session
+          (req as any).session.adminUser = adminUser;
           return res.json({ 
             message: "Login successful", 
             user: adminUser 

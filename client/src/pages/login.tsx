@@ -16,10 +16,7 @@ export default function Login() {
     }
   }, []);
 
-  const handleLogin = () => {
-    setAuthError(false);
-    window.location.href = '/api/login';
-  };
+  // Remove Replit login handler since we're using simple admin login only
 
   const handleBackToHome = () => {
     window.location.href = '/';
@@ -56,24 +53,13 @@ export default function Login() {
               </div>
             )}
             
-            <Button 
-              onClick={handleLogin}
-              className={`w-full btn-primary-orange text-white py-3 text-lg ${isRTL ? 'arabic-spacing' : ''}`}
-              data-testid="button-replit-login"
-            >
-              <LogIn className={`w-5 h-5 ${isRTL ? 'ml-2' : 'mr-2'}`} />
-              {language === 'ar' ? 'تسجيل الدخول بحساب Replit' : 'Sign in with Replit'}
-            </Button>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-2 text-gray-500">
-                  {language === 'ar' ? 'أو للمدير' : 'OR Admin'}
-                </span>
-              </div>
+            <div className="text-center mb-4">
+              <p className={`text-gray-600 text-sm ${isRTL ? 'arabic-spacing' : ''}`}>
+                {language === 'ar' 
+                  ? 'يرجى تسجيل الدخول باستخدام بيانات المدير' 
+                  : 'Please login with admin credentials'
+                }
+              </p>
             </div>
 
             {/* Admin Login Form */}
@@ -90,6 +76,7 @@ export default function Login() {
                     'Content-Type': 'application/json',
                   },
                   body: JSON.stringify({ username, password }),
+                  credentials: 'include', // Important for session cookies
                 });
 
                 if (response.ok) {
