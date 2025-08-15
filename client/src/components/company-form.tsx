@@ -1,149 +1,149 @@
-import { useState } from 'react';
-import { X, Upload } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/hooks/use-toast';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/hooks/use-language';
-import { apiRequest } from '@/lib/queryClient';
 import { t } from '@/lib/i18n';
+import { z } from 'zod';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { type Company } from '@shared/schema';
+
+const companySchema = z.object({
+  name: z.string().min(2, 'Company name is required'),
+  description: z.string().optional(),
+  logo: z.string().url('Invalid URL').optional().or(z.literal('')),
+});
+
+type CompanyFormData = z.infer<typeof companySchema>;
 
 interface CompanyFormProps {
+  company?: Company;
+  isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
 }
 
-export function CompanyForm({ onClose, onSuccess }: CompanyFormProps) {
-  const { language } = useLanguage();
-  const { toast } = useToast();
+export function CompanyForm({ company, isOpen, onClose }: CompanyFormProps) {
+  const { language, isRTL } = useLanguage();
   const queryClient = useQueryClient();
-  
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    logo: '',
+
+  const form = useForm<CompanyFormData>({
+    resolver: zodResolver(companySchema),
+    defaultValues: {
+      name: company?.name || '',
+      description: company?.description || '',
+      logo: company?.logo || '',
+    },
   });
 
-  const companyMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
-      return apiRequest('POST', '/api/companies', data);
+  const mutation = useMutation({
+    mutationFn: async (data: CompanyFormData) => {
+      const url = company ? `/api/companies/${company.id}` : '/api/companies';
+      const method = company ? 'PUT' : 'POST';
+      
+      return await apiRequest(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
-      toast({
-        title: t('success', language),
-        description: 'Company saved successfully!',
-      });
       queryClient.invalidateQueries({ queryKey: ['/api/companies'] });
-      onSuccess();
-    },
-    onError: (error) => {
-      toast({
-        title: t('error', language),
-        description: error.message,
-        variant: 'destructive',
-      });
+      handleClose();
     },
   });
 
-  const handleInputChange = (field: keyof typeof formData, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value,
-    }));
+  const handleSubmit = (data: CompanyFormData) => {
+    mutation.mutate(data);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.name.trim()) {
-      toast({
-        title: t('error', language),
-        description: 'Company name is required',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    companyMutation.mutate(formData);
+  const handleClose = () => {
+    form.reset();
+    onClose();
   };
 
   return (
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-md" data-testid="company-form-modal">
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className={`max-w-md ${isRTL ? 'rtl' : ''}`}>
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-gray-900">
-            {t('addCompany', language)}
+          <DialogTitle className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="company-form-title">
+            {company ? t('editCompany', language) : t('addCompany', language)}
           </DialogTitle>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-4 mt-6">
+
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('companyName', language)}
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-company-name">
+              {t('companyName', language)} *
             </Label>
             <Input
-              type="text"
-              placeholder="Enter company name"
-              value={formData.name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-              required
+              {...form.register('name')}
+              className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+              placeholder={t('enterCompanyName', language)}
               data-testid="input-company-name"
             />
-          </div>
-          
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('companyLogo', language)}
-            </Label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
-              <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-              <p className="text-sm text-gray-600" data-testid="logo-upload-text">
-                {t('clickToUploadLogo', language)}
+            {form.formState.errors.name && (
+              <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                {form.formState.errors.name.message}
               </p>
-              <Input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                data-testid="input-logo-file"
-              />
-            </div>
+            )}
           </div>
-          
+
           <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('description', language)} (Optional)
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-company-description">
+              {t('description', language)}
             </Label>
             <Textarea
-              placeholder="Company description"
-              value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
+              {...form.register('description')}
+              className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+              placeholder={t('enterDescription', language)}
               rows={3}
-              data-testid="textarea-description"
+              data-testid="input-company-description"
             />
           </div>
-          
-          <div className="flex space-x-3">
-            <Button 
-              type="submit" 
-              className="flex-1 btn-primary-orange"
-              disabled={companyMutation.isPending}
-              data-testid="button-save-company"
-            >
-              {companyMutation.isPending ? t('loading', language) : t('saveCompany', language)}
-            </Button>
+
+          <div>
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-company-logo">
+              {t('logoUrl', language)}
+            </Label>
+            <Input
+              {...form.register('logo')}
+              type="url"
+              className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+              placeholder={t('enterLogoUrl', language)}
+              data-testid="input-company-logo"
+            />
+            {form.formState.errors.logo && (
+              <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                {form.formState.errors.logo.message}
+              </p>
+            )}
+          </div>
+
+          <DialogFooter className={isRTL ? 'flex-row-reverse' : ''}>
             <Button 
               type="button" 
               variant="outline" 
-              className="flex-1"
-              onClick={onClose}
+              onClick={handleClose}
+              className={isRTL ? 'arabic-spacing' : ''}
               data-testid="button-cancel"
             >
               {t('cancel', language)}
             </Button>
-          </div>
+            <Button 
+              type="submit" 
+              className={`btn-primary-orange ${isRTL ? 'arabic-spacing' : ''}`}
+              disabled={mutation.isPending}
+              data-testid="button-save"
+            >
+              {mutation.isPending ? t('saving', language) : 
+               company ? t('updateCompany', language) : t('createCompany', language)}
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

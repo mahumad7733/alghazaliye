@@ -13,38 +13,38 @@ import { useCurrency } from '@/hooks/use-currency';
 import { t } from '@/lib/i18n';
 
 export function Navbar() {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, isRTL } = useLanguage();
   const { currency, setCurrency } = useCurrency();
 
   return (
     <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
+        <div className={`flex justify-between items-center h-16 ${isRTL ? 'flex-row-reverse' : ''}`}>
+          <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
             <div className="flex-shrink-0">
               <Link href="/">
-                <h1 className="text-2xl font-bold text-primary-blue cursor-pointer" data-testid="logo">
+                <h1 className={`text-2xl font-bold text-primary-blue cursor-pointer ${isRTL ? 'arabic-spacing' : ''}`} data-testid="logo">
                   BusGo
                 </h1>
               </Link>
             </div>
-            <div className="hidden md:block ml-10">
-              <div className="flex items-baseline space-x-4">
+            <div className={`hidden md:block ${isRTL ? 'mr-10' : 'ml-10'}`}>
+              <div className={`flex items-baseline ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'}`}>
                 <Link href="/">
-                  <a className="text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="link-home">
+                  <a className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-home">
                     {t('home', language)}
                   </a>
                 </Link>
-                <a href="#" className="text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="link-bookings">
+                <a href="#" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-bookings">
                   {t('myBookings', language)}
                 </a>
-                <a href="#" className="text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="link-help">
+                <a href="#" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-help">
                   {t('help', language)}
                 </a>
               </div>
             </div>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'}`}>
             {/* Language Toggle */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

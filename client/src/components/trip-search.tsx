@@ -12,7 +12,7 @@ interface TripSearchProps {
 }
 
 export function TripSearch({ onSearch }: TripSearchProps) {
-  const { language } = useLanguage();
+  const { language, isRTL } = useLanguage();
   const [searchForm, setSearchForm] = useState<TripSearchParams>({
     departureCity: '',
     arrivalCity: '',
@@ -36,7 +36,7 @@ export function TripSearch({ onSearch }: TripSearchProps) {
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="md:col-span-1">
-            <Label className="block text-sm font-medium text-gray-700 mb-2" data-testid="label-from">
+            <Label className={`block text-sm font-medium text-gray-700 mb-2 ${isRTL ? 'arabic-spacing text-right' : ''}`} data-testid="label-from">
               {t('from', language)}
             </Label>
             <div className="relative">
@@ -45,15 +45,15 @@ export function TripSearch({ onSearch }: TripSearchProps) {
                 placeholder={t('departureCity', language)}
                 value={searchForm.departureCity || ''}
                 onChange={(e) => handleInputChange('departureCity', e.target.value)}
-                className="pl-10"
+                className={`${isRTL ? 'pr-10 text-right arabic-spacing' : 'pl-10'}`}
                 data-testid="input-departure-city"
               />
-              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <MapPin className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
             </div>
           </div>
           
           <div className="md:col-span-1">
-            <Label className="block text-sm font-medium text-gray-700 mb-2" data-testid="label-to">
+            <Label className={`block text-sm font-medium text-gray-700 mb-2 ${isRTL ? 'arabic-spacing text-right' : ''}`} data-testid="label-to">
               {t('to', language)}
             </Label>
             <div className="relative">
@@ -62,15 +62,15 @@ export function TripSearch({ onSearch }: TripSearchProps) {
                 placeholder={t('arrivalCity', language)}
                 value={searchForm.arrivalCity || ''}
                 onChange={(e) => handleInputChange('arrivalCity', e.target.value)}
-                className="pl-10"
+                className={`${isRTL ? 'pr-10 text-right arabic-spacing' : 'pl-10'}`}
                 data-testid="input-arrival-city"
               />
-              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <MapPin className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
             </div>
           </div>
           
           <div className="md:col-span-1">
-            <Label className="block text-sm font-medium text-gray-700 mb-2" data-testid="label-date">
+            <Label className={`block text-sm font-medium text-gray-700 mb-2 ${isRTL ? 'arabic-spacing text-right' : ''}`} data-testid="label-date">
               {t('departureDate', language)}
             </Label>
             <div className="relative">
@@ -78,16 +78,16 @@ export function TripSearch({ onSearch }: TripSearchProps) {
                 type="date"
                 value={searchForm.departureDate || ''}
                 onChange={(e) => handleInputChange('departureDate', e.target.value)}
-                className="pl-10"
+                className={`${isRTL ? 'pr-10 text-right' : 'pl-10'}`}
                 data-testid="input-departure-date"
               />
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Calendar className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
             </div>
           </div>
           
           <div className="md:col-span-1 flex items-end">
-            <Button type="submit" className="w-full btn-primary-orange" data-testid="button-search">
-              <Search className="w-4 h-4 mr-2" />
+            <Button type="submit" className={`w-full btn-primary-orange ${isRTL ? 'arabic-spacing' : ''}`} data-testid="button-search">
+              <Search className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
               {t('searchTrips', language)}
             </Button>
           </div>

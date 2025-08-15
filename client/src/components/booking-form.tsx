@@ -1,242 +1,298 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle, User, CreditCard } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 import { useCurrency } from '@/hooks/use-currency';
-import { apiRequest } from '@/lib/queryClient';
 import { t } from '@/lib/i18n';
-import { type Trip, type Company, type PassengerDetail } from '@shared/schema';
+import { type Trip } from '@shared/schema';
+import { z } from 'zod';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+
+const bookingSchema = z.object({
+  fullName: z.string().min(2, 'Full name is required'),
+  email: z.string().email('Invalid email address'),
+  phone: z.string().min(10, 'Phone number is required'),
+  idNumber: z.string().min(5, 'ID number is required'),
+  paymentMethod: z.enum(['credit_card', 'debit_card', 'bank_transfer', 'cash']),
+});
+
+type BookingFormData = z.infer<typeof bookingSchema>;
 
 interface BookingFormProps {
-  trip: Trip & { company: Company };
+  trip: Trip | null;
   selectedSeats: string[];
+  isOpen: boolean;
   onClose: () => void;
-  onComplete: () => void;
+  onBookingComplete: (bookingId: string) => void;
 }
 
-export function BookingForm({ trip, selectedSeats, onClose, onComplete }: BookingFormProps) {
-  const { language } = useLanguage();
-  const { currency, formatPrice } = useCurrency();
-  const { toast } = useToast();
+export function BookingForm({ trip, selectedSeats, isOpen, onClose, onBookingComplete }: BookingFormProps) {
+  const { language, isRTL } = useLanguage();
+  const { formatPrice } = useCurrency();
+  const [step, setStep] = useState(1);
   const queryClient = useQueryClient();
-  
-  const [passengerDetails, setPassengerDetails] = useState<PassengerDetail[]>(
-    selectedSeats.map(seat => ({
-      seatNumber: seat,
-      firstName: '',
-      lastName: '',
-      phoneNumber: '',
-      idNumber: '',
-    }))
-  );
-  
-  const [paymentMethod, setPaymentMethod] = useState('cash');
 
-  const bookingMutation = useMutation({
-    mutationFn: async (bookingData: any) => {
-      return apiRequest('POST', '/api/bookings', bookingData);
-    },
-    onSuccess: () => {
-      toast({
-        title: t('success', language),
-        description: `${t('confirmBooking', language)} completed successfully!`,
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
-      onComplete();
-    },
-    onError: (error) => {
-      toast({
-        title: t('error', language),
-        description: error.message,
-        variant: 'destructive',
-      });
+  const form = useForm<BookingFormData>({
+    resolver: zodResolver(bookingSchema),
+    defaultValues: {
+      fullName: '',
+      email: '',
+      phone: '',
+      idNumber: '',
+      paymentMethod: 'credit_card',
     },
   });
 
-  const updatePassengerDetail = (index: number, field: keyof PassengerDetail, value: string) => {
-    setPassengerDetails(prev => 
-      prev.map((passenger, i) => 
-        i === index ? { ...passenger, [field]: value } : passenger
-      )
-    );
-  };
-
-  const calculateTotal = () => {
-    const basePrice = currency === 'SAR' ? parseFloat(trip.priceSAR) : parseFloat(trip.priceYER);
-    return basePrice * selectedSeats.length;
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate form
-    const isValid = passengerDetails.every(passenger => 
-      passenger.firstName && passenger.lastName && passenger.phoneNumber && passenger.idNumber
-    );
-    
-    if (!isValid) {
-      toast({
-        title: t('error', language),
-        description: 'Please fill in all passenger details',
-        variant: 'destructive',
+  const createBookingMutation = useMutation({
+    mutationFn: async (data: BookingFormData) => {
+      const totalAmount = selectedSeats.length * parseFloat(trip?.priceSAR || '0');
+      
+      return await apiRequest('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tripId: trip?.id,
+          selectedSeats,
+          passengerDetails: data,
+          totalAmount: totalAmount.toString(),
+          currency: 'SAR',
+          paymentMethod: data.paymentMethod,
+        }),
       });
-      return;
+    },
+    onSuccess: (booking) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
+      onBookingComplete(booking.id);
+      handleClose();
+    },
+  });
+
+  const handleSubmit = (data: BookingFormData) => {
+    if (step === 1) {
+      setStep(2);
+    } else {
+      createBookingMutation.mutate(data);
     }
-
-    const bookingData = {
-      tripId: trip.id,
-      passengerDetails,
-      selectedSeats,
-      totalAmount: calculateTotal().toString(),
-      currency,
-      paymentMethod,
-      status: 'confirmed',
-    };
-
-    bookingMutation.mutate(bookingData);
   };
+
+  const handleClose = () => {
+    setStep(1);
+    form.reset();
+    onClose();
+  };
+
+  if (!trip) return null;
+
+  const totalAmount = selectedSeats.length * parseFloat(trip.priceSAR);
 
   return (
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="booking-form-modal">
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className={`max-w-2xl max-h-[90vh] overflow-y-auto ${isRTL ? 'rtl' : ''}`}>
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-gray-900">
-            {t('passengerInformation', language)}
+          <DialogTitle className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="booking-form-title">
+            {step === 1 ? t('passengerDetails', language) : t('paymentDetails', language)}
           </DialogTitle>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-6 mt-6">
-          {/* Passenger Details */}
-          {passengerDetails.map((passenger, index) => (
-            <div key={passenger.seatNumber} className="border rounded-lg p-4">
-              <h4 className="font-semibold text-gray-900 mb-4" data-testid={`passenger-${index + 1}-title`}>
-                Passenger {index + 1} (Seat {passenger.seatNumber})
-              </h4>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('firstName', language)}
-                  </Label>
-                  <Input
-                    type="text"
-                    value={passenger.firstName}
-                    onChange={(e) => updatePassengerDetail(index, 'firstName', e.target.value)}
-                    required
-                    data-testid={`input-first-name-${index}`}
-                  />
-                </div>
-                <div>
-                  <Label className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('lastName', language)}
-                  </Label>
-                  <Input
-                    type="text"
-                    value={passenger.lastName}
-                    onChange={(e) => updatePassengerDetail(index, 'lastName', e.target.value)}
-                    required
-                    data-testid={`input-last-name-${index}`}
-                  />
-                </div>
-                <div>
-                  <Label className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('phoneNumber', language)}
-                  </Label>
-                  <Input
-                    type="tel"
-                    value={passenger.phoneNumber}
-                    onChange={(e) => updatePassengerDetail(index, 'phoneNumber', e.target.value)}
-                    required
-                    data-testid={`input-phone-${index}`}
-                  />
-                </div>
-                <div>
-                  <Label className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('idNumber', language)}
-                  </Label>
-                  <Input
-                    type="text"
-                    value={passenger.idNumber}
-                    onChange={(e) => updatePassengerDetail(index, 'idNumber', e.target.value)}
-                    required
-                    data-testid={`input-id-${index}`}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
 
-          {/* Payment Method */}
-          <div className="border rounded-lg p-4">
-            <h4 className="font-semibold text-gray-900 mb-4">{t('paymentMethod', language)}</h4>
-            <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="cash" id="cash" data-testid="payment-cash" />
-                <Label htmlFor="cash">{t('cashOnDeparture', language)}</Label>
+        <div className="space-y-6">
+          {/* Trip Summary */}
+          <Card>
+            <CardHeader>
+              <CardTitle className={`text-lg ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                {t('tripSummary', language)}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className={`grid grid-cols-2 gap-4 text-sm ${isRTL ? 'text-right' : ''}`}>
+                <div>
+                  <p className={`text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>{t('route', language)}</p>
+                  <p className={`font-semibold ${isRTL ? 'arabic-spacing' : ''}`} data-testid="booking-route">
+                    {trip.departureCity} → {trip.arrivalCity}
+                  </p>
+                </div>
+                <div>
+                  <p className={`text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>{t('date', language)}</p>
+                  <p className={`font-semibold ${isRTL ? 'arabic-spacing' : ''}`} data-testid="booking-date">
+                    {new Date(trip.departureDateTime).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}
+                  </p>
+                </div>
+                <div>
+                  <p className={`text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>{t('time', language)}</p>
+                  <p className={`font-semibold ${isRTL ? 'arabic-spacing' : ''}`} data-testid="booking-time">
+                    {new Date(trip.departureDateTime).toLocaleTimeString(language === 'ar' ? 'ar-SA' : 'en-US', {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </p>
+                </div>
+                <div>
+                  <p className={`text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>{t('seats', language)}</p>
+                  <div className={`flex ${isRTL ? 'flex-row-reverse' : ''} flex-wrap gap-1`}>
+                    {selectedSeats.map(seat => (
+                      <Badge key={seat} variant="secondary" data-testid={`booking-seat-${seat}`}>
+                        {seat}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="card" id="card" data-testid="payment-card" />
-                <Label htmlFor="card">{t('creditDebitCard', language)}</Label>
+              <div className={`pt-3 border-t ${isRTL ? 'text-right' : ''}`}>
+                <p className={`text-lg font-bold text-primary-blue ${isRTL ? 'arabic-spacing' : ''}`} data-testid="booking-total">
+                  {t('total', language)}: {formatPrice(totalAmount.toString(), (totalAmount * 120).toString())}
+                </p>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="wallet" id="wallet" data-testid="payment-wallet" />
-                <Label htmlFor="wallet">{t('digitalWallet', language)}</Label>
-              </div>
-            </RadioGroup>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Booking Summary */}
-          <div className="bg-gray-50 rounded-lg p-4">
-            <h4 className="font-semibold text-gray-900 mb-3">{t('bookingSummary', language)}</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-600">{t('trip', language)}:</span>
-                <span data-testid="summary-trip">
-                  {trip.departureCity} to {trip.arrivalCity}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">{t('date', language)}:</span>
-                <span data-testid="summary-date">
-                  {new Date(trip.departureDateTime).toLocaleDateString()}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">{t('time', language)}:</span>
-                <span data-testid="summary-time">
-                  {new Date(trip.departureDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">{t('seats', language)}:</span>
-                <span data-testid="summary-seats">{selectedSeats.join(', ')}</span>
-              </div>
-              <hr className="my-2" />
-              <div className="flex justify-between font-bold text-lg">
-                <span>{t('total', language)}:</span>
-                <span data-testid="summary-total">
-                  {formatPrice(
-                    (parseFloat(trip.priceSAR) * selectedSeats.length).toString(),
-                    (parseFloat(trip.priceYER) * selectedSeats.length).toString()
-                  )}
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* Form Content */}
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            {step === 1 ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-full-name">
+                      {t('fullName', language)} *
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        {...form.register('fullName')}
+                        className={`${isRTL ? 'pr-10 text-right arabic-spacing' : 'pl-10'}`}
+                        placeholder={t('enterFullName', language)}
+                        data-testid="input-full-name"
+                      />
+                      <User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4`} />
+                    </div>
+                    {form.formState.errors.fullName && (
+                      <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                        {form.formState.errors.fullName.message}
+                      </p>
+                    )}
+                  </div>
 
-          <Button 
-            type="submit" 
-            className="w-full btn-primary-orange"
-            disabled={bookingMutation.isPending}
-            data-testid="button-confirm-booking"
-          >
-            {bookingMutation.isPending ? t('loading', language) : t('confirmBooking', language)}
-          </Button>
-        </form>
+                  <div>
+                    <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-email">
+                      {t('email', language)} *
+                    </Label>
+                    <Input
+                      {...form.register('email')}
+                      type="email"
+                      className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+                      placeholder={t('enterEmail', language)}
+                      data-testid="input-email"
+                    />
+                    {form.formState.errors.email && (
+                      <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                        {form.formState.errors.email.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-phone">
+                      {t('phone', language)} *
+                    </Label>
+                    <Input
+                      {...form.register('phone')}
+                      type="tel"
+                      className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+                      placeholder={t('enterPhone', language)}
+                      data-testid="input-phone"
+                    />
+                    {form.formState.errors.phone && (
+                      <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                        {form.formState.errors.phone.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-id-number">
+                      {t('idNumber', language)} *
+                    </Label>
+                    <Input
+                      {...form.register('idNumber')}
+                      className={`${isRTL ? 'text-right arabic-spacing' : ''}`}
+                      placeholder={t('enterIdNumber', language)}
+                      data-testid="input-id-number"
+                    />
+                    {form.formState.errors.idNumber && (
+                      <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                        {form.formState.errors.idNumber.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-payment-method">
+                    {t('paymentMethod', language)} *
+                  </Label>
+                  <Select
+                    value={form.watch('paymentMethod')}
+                    onValueChange={(value) => form.setValue('paymentMethod', value as any)}
+                  >
+                    <SelectTrigger className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="select-payment-method">
+                      <SelectValue placeholder={t('selectPaymentMethod', language)} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="credit_card">{t('creditCard', language)}</SelectItem>
+                      <SelectItem value="debit_card">{t('debitCard', language)}</SelectItem>
+                      <SelectItem value="bank_transfer">{t('bankTransfer', language)}</SelectItem>
+                      <SelectItem value="cash">{t('cash', language)}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Card className="bg-green-50">
+                  <CardContent className="p-4">
+                    <div className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''} gap-2 text-green-700`}>
+                      <CheckCircle className="w-5 h-5" />
+                      <p className={`font-semibold ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {t('bookingConfirmation', language)}
+                      </p>
+                    </div>
+                    <p className={`text-sm text-green-600 mt-2 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                      {t('bookingConfirmationText', language)}
+                    </p>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+
+            <DialogFooter className={`${isRTL ? 'flex-row-reverse' : ''} gap-2`}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={step === 1 ? handleClose : () => setStep(1)}
+                className={isRTL ? 'arabic-spacing' : ''}
+                data-testid="button-back"
+              >
+                {step === 1 ? t('cancel', language) : t('back', language)}
+              </Button>
+              <Button 
+                type="submit" 
+                className={`btn-primary-orange ${isRTL ? 'arabic-spacing' : ''}`}
+                disabled={createBookingMutation.isPending}
+                data-testid="button-continue"
+              >
+                {step === 1 ? t('continue', language) : 
+                 createBookingMutation.isPending ? t('processing', language) : t('confirmBooking', language)}
+              </Button>
+            </DialogFooter>
+          </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

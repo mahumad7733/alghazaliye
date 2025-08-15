@@ -1,220 +1,197 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/use-language';
-import { apiRequest } from '@/lib/queryClient';
 import { t } from '@/lib/i18n';
+import { z } from 'zod';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { type Route, type Company } from '@shared/schema';
+
+const routeSchema = z.object({
+  companyId: z.string().min(1, 'Company is required'),
+  departureCities: z.array(z.string()).min(1, 'At least one departure city is required'),
+  arrivalCity: z.string().min(1, 'Arrival city is required'),
+});
+
+type RouteFormData = z.infer<typeof routeSchema>;
 
 interface RouteFormProps {
+  route?: Route;
+  isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
 }
 
-const availableCities = [
-  { value: 'sanaa', label: "Sana'a" },
-  { value: 'aden', label: 'Aden' },
-  { value: 'taiz', label: 'Taiz' },
-  { value: 'hodeidah', label: 'Hodeidah' },
-  { value: 'riyadh', label: 'Riyadh' },
-  { value: 'jeddah', label: 'Jeddah' },
-  { value: 'dammam', label: 'Dammam' },
-  { value: 'mecca', label: 'Mecca' },
-  { value: 'medina', label: 'Medina' },
+const CITIES = [
+  'صنعاء', 'عدن', 'تعز', 'الحديدة', 'إب', 'المكلا', 'المخا', 'زبيد',
+  'الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الطائف', 'أبها', 'جازان'
 ];
 
-export function RouteForm({ onClose, onSuccess }: RouteFormProps) {
-  const { language } = useLanguage();
-  const { toast } = useToast();
+export function RouteForm({ route, isOpen, onClose }: RouteFormProps) {
+  const { language, isRTL } = useLanguage();
   const queryClient = useQueryClient();
-  
-  const [formData, setFormData] = useState({
-    name: '',
-    departureCities: [] as string[],
-    arrivalCity: '',
+
+  const { data: companies } = useQuery({
+    queryKey: ['/api/companies'],
   });
 
-  const routeMutation = useMutation({
-    mutationFn: async (data: typeof formData) => {
-      return apiRequest('POST', '/api/routes', data);
+  const form = useForm<RouteFormData>({
+    resolver: zodResolver(routeSchema),
+    defaultValues: {
+      companyId: route?.companyId || '',
+      departureCities: route?.departureCities || [],
+      arrivalCity: route?.arrivalCity || '',
+    },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (data: RouteFormData) => {
+      const url = route ? `/api/routes/${route.id}` : '/api/routes';
+      const method = route ? 'PUT' : 'POST';
+      
+      return await apiRequest(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
-      toast({
-        title: t('success', language),
-        description: 'Route saved successfully!',
-      });
       queryClient.invalidateQueries({ queryKey: ['/api/routes'] });
-      onSuccess();
-    },
-    onError: (error) => {
-      toast({
-        title: t('error', language),
-        description: error.message,
-        variant: 'destructive',
-      });
+      handleClose();
     },
   });
 
-  const handleInputChange = (field: keyof typeof formData, value: string | string[]) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value,
-    }));
+  const handleSubmit = (data: RouteFormData) => {
+    mutation.mutate(data);
   };
 
-  const handleDepartureCityToggle = (cityValue: string, checked: boolean) => {
-    setFormData(prev => ({
-      ...prev,
-      departureCities: checked
-        ? [...prev.departureCities, cityValue]
-        : prev.departureCities.filter(city => city !== cityValue),
-    }));
+  const handleClose = () => {
+    form.reset();
+    onClose();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.name.trim()) {
-      toast({
-        title: t('error', language),
-        description: 'Route name is required',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    if (formData.departureCities.length === 0) {
-      toast({
-        title: t('error', language),
-        description: 'At least one departure city is required',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    if (!formData.arrivalCity) {
-      toast({
-        title: t('error', language),
-        description: 'Arrival city is required',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    if (formData.departureCities.includes(formData.arrivalCity)) {
-      toast({
-        title: t('error', language),
-        description: 'Arrival city cannot be the same as departure city',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    routeMutation.mutate(formData);
+  const handleDepartureCityToggle = (city: string) => {
+    const currentCities = form.getValues('departureCities') || [];
+    const newCities = currentCities.includes(city)
+      ? currentCities.filter(c => c !== city)
+      : [...currentCities, city];
+    form.setValue('departureCities', newCities);
   };
 
   return (
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-md" data-testid="route-form-modal">
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className={`max-w-lg ${isRTL ? 'rtl' : ''}`}>
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-gray-900">
-            {t('addRoute', language)}
+          <DialogTitle className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="route-form-title">
+            {route ? t('editRoute', language) : t('addRoute', language)}
           </DialogTitle>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-4 mt-6">
+
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('routeName', language)}
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-company">
+              {t('company', language)} *
             </Label>
-            <Input
-              type="text"
-              placeholder="e.g., Sana'a to Aden Express"
-              value={formData.name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-              required
-              data-testid="input-route-name"
-            />
-          </div>
-          
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('departureCities', language)}
-            </Label>
-            <div className="max-h-32 overflow-y-auto border border-gray-300 rounded-lg p-3 space-y-2">
-              {availableCities.map((city) => (
-                <div key={city.value} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={`departure-${city.value}`}
-                    checked={formData.departureCities.includes(city.value)}
-                    onCheckedChange={(checked) => 
-                      handleDepartureCityToggle(city.value, checked as boolean)
-                    }
-                    data-testid={`checkbox-departure-${city.value}`}
-                  />
-                  <Label 
-                    htmlFor={`departure-${city.value}`}
-                    className="text-sm cursor-pointer"
-                  >
-                    {city.label}
-                  </Label>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-gray-500 mt-1">
-              Select multiple departure cities for this route
-            </p>
-          </div>
-          
-          <div>
-            <Label className="block text-sm font-medium text-gray-700 mb-2">
-              {t('arrivalCitySelect', language)}
-            </Label>
-            <Select 
-              value={formData.arrivalCity} 
-              onValueChange={(value) => handleInputChange('arrivalCity', value)}
+            <Select
+              value={form.watch('companyId')}
+              onValueChange={(value) => form.setValue('companyId', value)}
             >
-              <SelectTrigger data-testid="select-arrival-city">
-                <SelectValue placeholder={t('selectArrivalCity', language)} />
+              <SelectTrigger className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="select-company">
+                <SelectValue placeholder={t('selectCompany', language)} />
               </SelectTrigger>
               <SelectContent>
-                {availableCities.map((city) => (
-                  <SelectItem 
-                    key={city.value} 
-                    value={city.value}
-                    data-testid={`option-arrival-${city.value}`}
-                  >
-                    {city.label}
+                {(companies as Company[] || []).map((company: Company) => (
+                  <SelectItem key={company.id} value={company.id}>
+                    {company.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {form.formState.errors.companyId && (
+              <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                {form.formState.errors.companyId.message}
+              </p>
+            )}
           </div>
-          
-          <div className="flex space-x-3">
-            <Button 
-              type="submit" 
-              className="flex-1 btn-primary-orange"
-              disabled={routeMutation.isPending}
-              data-testid="button-save-route"
+
+          <div>
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-departure-cities">
+              {t('departureCities', language)} *
+            </Label>
+            <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto border rounded p-2">
+              {CITIES.map((city) => (
+                <label
+                  key={city}
+                  className={`flex items-center ${isRTL ? 'flex-row-reverse' : ''} gap-2 cursor-pointer hover:bg-gray-100 p-1 rounded`}
+                  data-testid={`checkbox-departure-${city}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={(form.watch('departureCities') || []).includes(city)}
+                    onChange={() => handleDepartureCityToggle(city)}
+                    className="w-4 h-4"
+                  />
+                  <span className={`text-sm ${isRTL ? 'arabic-spacing' : ''}`}>{city}</span>
+                </label>
+              ))}
+            </div>
+            {form.formState.errors.departureCities && (
+              <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                {form.formState.errors.departureCities.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <Label className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="label-arrival-city">
+              {t('arrivalCity', language)} *
+            </Label>
+            <Select
+              value={form.watch('arrivalCity')}
+              onValueChange={(value) => form.setValue('arrivalCity', value)}
             >
-              {routeMutation.isPending ? t('loading', language) : t('saveRoute', language)}
-            </Button>
+              <SelectTrigger className={`${isRTL ? 'text-right arabic-spacing' : ''}`} data-testid="select-arrival-city">
+                <SelectValue placeholder={t('selectArrivalCity', language)} />
+              </SelectTrigger>
+              <SelectContent>
+                {CITIES.map((city) => (
+                  <SelectItem key={city} value={city}>
+                    {city}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {form.formState.errors.arrivalCity && (
+              <p className={`text-red-500 text-sm mt-1 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                {form.formState.errors.arrivalCity.message}
+              </p>
+            )}
+          </div>
+
+          <DialogFooter className={isRTL ? 'flex-row-reverse' : ''}>
             <Button 
               type="button" 
               variant="outline" 
-              className="flex-1"
-              onClick={onClose}
+              onClick={handleClose}
+              className={isRTL ? 'arabic-spacing' : ''}
               data-testid="button-cancel"
             >
               {t('cancel', language)}
             </Button>
-          </div>
+            <Button 
+              type="submit" 
+              className={`btn-primary-orange ${isRTL ? 'arabic-spacing' : ''}`}
+              disabled={mutation.isPending}
+              data-testid="button-save"
+            >
+              {mutation.isPending ? t('saving', language) : 
+               route ? t('updateRoute', language) : t('createRoute', language)}
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

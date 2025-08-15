@@ -119,6 +119,7 @@
 
   [dir="rtl"] {
     font-family: var(--font-arabic);
+    direction: rtl;
   }
 
   [dir="rtl"] .space-x-4 > * + * {
@@ -126,14 +127,29 @@
     margin-right: 1rem;
   }
 
+  [dir="rtl"] .space-x-2 > * + * {
+    margin-left: 0;
+    margin-right: 0.5rem;
+  }
+
   [dir="rtl"] .ml-4 {
     margin-left: 0;
     margin-right: 1rem;
   }
 
+  [dir="rtl"] .ml-2 {
+    margin-left: 0;
+    margin-right: 0.5rem;
+  }
+
   [dir="rtl"] .mr-2 {
     margin-right: 0;
     margin-left: 0.5rem;
+  }
+
+  [dir="rtl"] .mr-3 {
+    margin-right: 0;
+    margin-left: 0.75rem;
   }
 
   [dir="rtl"] .text-right {
@@ -142,6 +158,51 @@
 
   [dir="rtl"] .text-left {
     text-align: right;
+  }
+
+  [dir="rtl"] .flex-row-reverse {
+    flex-direction: row-reverse;
+  }
+
+  [dir="rtl"] .pl-3 {
+    padding-left: 0;
+    padding-right: 0.75rem;
+  }
+
+  [dir="rtl"] .pl-10 {
+    padding-left: 0;
+    padding-right: 2.5rem;
+  }
+
+  [dir="rtl"] .pr-3 {
+    padding-right: 0;
+    padding-left: 0.75rem;
+  }
+
+  [dir="rtl"] .left-3 {
+    left: auto;
+    right: 0.75rem;
+  }
+
+  [dir="rtl"] .right-3 {
+    right: auto;
+    left: 0.75rem;
+  }
+
+  /* Arabic text improvements */
+  [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6 {
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  [dir="rtl"] p, [dir="rtl"] span, [dir="rtl"] div {
+    line-height: 1.7;
+  }
+
+  /* Better spacing for Arabic */
+  [dir="rtl"] .arabic-spacing {
+    letter-spacing: 0.02em;
+    word-spacing: 0.1em;
   }
 }
 
