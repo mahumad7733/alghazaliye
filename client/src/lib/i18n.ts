@@ -16,6 +16,8 @@ export const translations = {
     departureCity: "Departure city",
     arrivalCity: "Arrival city",
     searchTrips: "Search Trips",
+    searchCity: "Search city...",
+    noCityFound: "No city found.",
     
     // Trip results
     availableTrips: "Available Trips",
@@ -114,6 +116,8 @@ export const translations = {
     departureCity: "مدينة المغادرة",
     arrivalCity: "مدينة الوصول",
     searchTrips: "البحث عن الرحلات",
+    searchCity: "البحث عن مدينة...",
+    noCityFound: "لا توجد مدينة.",
     
     // Trip results
     availableTrips: "الرحلات المتاحة",
