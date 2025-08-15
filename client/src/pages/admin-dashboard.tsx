@@ -350,6 +350,198 @@ export default function AdminDashboard() {
           </div>
         );
 
+      case 'routes':
+        return (
+          <div className="space-y-6">
+            <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <h2 className={`text-2xl font-bold ${isRTL ? 'arabic-spacing' : ''}`}>
+                {language === 'ar' ? 'إدارة المسارات' : 'Route Management'}
+              </h2>
+              <Button onClick={() => setShowRouteForm(true)} className={isRTL ? 'arabic-spacing' : ''}>
+                <Plus className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                {language === 'ar' ? 'إضافة مسار' : 'Add Route'}
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 gap-6">
+              {/* Routes will be displayed here */}
+              <Card>
+                <CardContent className="p-6">
+                  <div className={`text-center py-8 ${isRTL ? 'arabic-spacing' : ''}`}>
+                    <p className="text-gray-500">
+                      {language === 'ar' ? 'لا توجد مسارات محفوظة' : 'No routes found'}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
+      case 'trips':
+        return (
+          <div className="space-y-6">
+            <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <h2 className={`text-2xl font-bold ${isRTL ? 'arabic-spacing' : ''}`}>
+                {language === 'ar' ? 'إدارة الرحلات' : 'Trip Management'}
+              </h2>
+              <Button onClick={() => setShowTripForm(true)} className={isRTL ? 'arabic-spacing' : ''}>
+                <Plus className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                {language === 'ar' ? 'إضافة رحلة' : 'Add Trip'}
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {trips.map((trip) => (
+                <Card key={trip.id} className="hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <CardTitle className={`${isRTL ? 'arabic-spacing text-right' : ''}`}>
+                      {isRTL ? `${trip.arrivalCity} ← ${trip.departureCity}` : `${trip.departureCity} → ${trip.arrivalCity}`}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className={`space-y-3 ${isRTL ? 'text-right' : ''}`}>
+                      <p className={`text-sm text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {new Date(trip.departureDatetime).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}
+                      </p>
+                      <p className={`font-medium ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {formatPrice(trip.priceSAR, 'SAR')} / {formatPrice(trip.priceYER, 'YER')}
+                      </p>
+                      <Badge variant={trip.status === 'available' ? 'default' : 'secondary'}>
+                        {trip.status === 'available' 
+                          ? (language === 'ar' ? 'متاح' : 'Available')
+                          : (language === 'ar' ? 'مكتمل' : 'Full')
+                        }
+                      </Badge>
+                      <div className={`flex gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                        <Button variant="outline" size="sm">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'cities':
+        return (
+          <div className="space-y-6">
+            <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <h2 className={`text-2xl font-bold ${isRTL ? 'arabic-spacing' : ''}`}>
+                {language === 'ar' ? 'إدارة المدن' : 'City Management'}
+              </h2>
+              <Button onClick={() => setShowCityForm(true)} className={isRTL ? 'arabic-spacing' : ''}>
+                <Plus className={`h-4 w-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                {language === 'ar' ? 'إضافة مدينة' : 'Add City'}
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {cities.map((city) => (
+                <Card key={city.id} className="hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <CardTitle className={`${isRTL ? 'arabic-spacing text-right' : ''}`}>
+                      {isRTL ? city.nameAr : city.name}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className={`space-y-3 ${isRTL ? 'text-right' : ''}`}>
+                      <p className={`text-sm text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
+                        {language === 'ar' ? 'مدينة نشطة' : 'Active City'}
+                      </p>
+                      <div className={`flex gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                        <Button variant="outline" size="sm">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'bookings':
+        return (
+          <div className="space-y-6">
+            <div className={`flex items-center justify-between ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <h2 className={`text-2xl font-bold ${isRTL ? 'arabic-spacing' : ''}`}>
+                {language === 'ar' ? 'إدارة الحجوزات' : 'Booking Management'}
+              </h2>
+            </div>
+            
+            <div className="grid grid-cols-1 gap-6">
+              <Card>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="border-b">
+                        <tr className={isRTL ? 'text-right' : ''}>
+                          <th className={`p-4 font-medium text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' ? 'رقم المرجع' : 'Reference'}
+                          </th>
+                          <th className={`p-4 font-medium text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' ? 'الراكب' : 'Passenger'}
+                          </th>
+                          <th className={`p-4 font-medium text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' ? 'المبلغ' : 'Amount'}
+                          </th>
+                          <th className={`p-4 font-medium text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' ? 'الحالة' : 'Status'}
+                          </th>
+                          <th className={`p-4 font-medium text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' ? 'الإجراءات' : 'Actions'}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bookings.map((booking) => (
+                          <tr key={booking.id} className="border-b hover:bg-gray-50">
+                            <td className={`p-4 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                              {booking.bookingReference}
+                            </td>
+                            <td className={`p-4 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                              {booking.passengerName}
+                            </td>
+                            <td className={`p-4 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
+                              {formatPrice(booking.totalAmount, booking.currency)}
+                            </td>
+                            <td className={`p-4 ${isRTL ? 'text-right' : ''}`}>
+                              <Badge variant={booking.status === 'confirmed' ? 'default' : 'secondary'}>
+                                {booking.status === 'confirmed' 
+                                  ? (language === 'ar' ? 'مؤكد' : 'Confirmed')
+                                  : (language === 'ar' ? 'معلق' : 'Pending')
+                                }
+                              </Badge>
+                            </td>
+                            <td className={`p-4`}>
+                              <div className={`flex gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                                <Button variant="outline" size="sm">
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
       case 'users':
         return <UsersManagement />;
 
