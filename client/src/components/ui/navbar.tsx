@@ -30,10 +30,8 @@ export function Navbar() {
             </div>
             <div className={`hidden md:block ${isRTL ? 'mr-10' : 'ml-10'}`}>
               <div className={`flex items-baseline ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'}`}>
-                <Link href="/">
-                  <a className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-home">
-                    {t('home', language)}
-                  </a>
+                <Link href="/" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-home">
+                  {t('home', language)}
                 </Link>
                 <a href="#" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-bookings">
                   {t('myBookings', language)}
@@ -41,10 +39,8 @@ export function Navbar() {
                 <a href="#" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-help">
                   {t('help', language)}
                 </a>
-                <Link href="/admin">
-                  <a className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-admin">
-                    {t('admin', language)}
-                  </a>
+                <Link href="/admin" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-admin">
+                  {t('admin', language)}
                 </Link>
               </div>
             </div>
