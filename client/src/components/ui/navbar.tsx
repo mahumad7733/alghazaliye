@@ -1,20 +1,27 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { Globe, DollarSign, ChevronDown } from 'lucide-react';
+import { Globe, DollarSign, ChevronDown, User, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/hooks/use-language';
 import { useCurrency } from '@/hooks/use-currency';
+import { useAuth } from '@/hooks/useAuth';
 import { t } from '@/lib/i18n';
 
 export function Navbar() {
   const { language, setLanguage, isRTL } = useLanguage();
   const { currency, setCurrency } = useCurrency();
+  const { user, isAuthenticated } = useAuth();
+
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
+  };
 
   return (
     <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
@@ -84,14 +91,43 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button className="btn-primary-orange" size="sm" data-testid="button-signin">
-              {t('signIn', language)}
-            </Button>
-            <Link href="/admin">
-              <Button variant="outline" className="border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white" size="sm" data-testid="button-admin">
-                {t('admin', language)}
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" data-testid="button-user-menu">
+                    <User className="w-4 h-4 mr-2" />
+                    <span className="text-sm font-medium">
+                      {user.firstName} {user.lastName}
+                    </span>
+                    <ChevronDown className="w-3 h-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>
+                    <span className="text-sm text-gray-600">{user.email}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {user.role === 'admin' && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin" className="w-full">
+                          <span>{language === 'ar' ? 'لوحة التحكم' : 'Admin Dashboard'}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  <DropdownMenuItem onClick={handleLogout} data-testid="button-logout">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    <span>{language === 'ar' ? 'تسجيل الخروج' : 'Logout'}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button className="btn-primary-orange" size="sm" data-testid="button-signin">
+                {t('signIn', language)}
               </Button>
-            </Link>
+            )}
           </div>
         </div>
       </div>
