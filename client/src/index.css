@@ -615,3 +615,68 @@
     border-color: var(--primary-blue);
   }
 }
+
+/* Enhanced RTL Support for Arabic Admin Dashboard */
+[dir="rtl"] {
+  direction: rtl;
+}
+
+/* Arabic Typography Enhancement */
+.arabic-spacing {
+  font-family: 'Tajawal', 'Cairo', 'Amiri', 'Segoe UI', sans-serif !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0.02em !important;
+  font-weight: 400 !important;
+}
+
+/* RTL Sidebar and Layout */
+[dir="rtl"] .sidebar-rtl {
+  right: 0;
+  left: auto;
+  border-right: none;
+  border-left: 1px solid hsl(var(--border));
+}
+
+[dir="rtl"] .content-rtl {
+  margin-right: 16rem;
+  margin-left: 0;
+}
+
+/* RTL Navigation Active States */
+[dir="rtl"] .nav-active {
+  border-right: none;
+  border-left: 2px solid rgb(29 78 216);
+}
+
+/* RTL Flex Layouts */
+[dir="rtl"] .flex-rtl {
+  flex-direction: row-reverse;
+}
+
+/* RTL Mobile Responsiveness */
+@media (max-width: 1024px) {
+  [dir="rtl"] .content-rtl {
+    margin-right: 0;
+    margin-left: 0;
+  }
+  
+  [dir="rtl"] .mobile-menu-rtl {
+    right: 1rem;
+    left: auto;
+  }
+}
+
+/* RTL Card and Content Alignment */
+[dir="rtl"] .card-content-rtl {
+  text-align: right;
+}
+
+/* RTL Button Icon Positioning */
+[dir="rtl"] .btn-icon-rtl {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .icon-spacing-rtl {
+  margin-right: 0.75rem;
+  margin-left: 0;
+}
