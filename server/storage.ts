@@ -67,6 +67,7 @@ export interface IStorage {
 
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
   updateUserRole(id: string, role: string): Promise<User | undefined>;
@@ -516,7 +517,7 @@ class DbStorage implements IStorage {
 
   async deleteCompany(id: string): Promise<boolean> {
     const result = await db.delete(companies).where(eq(companies.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getRoutes(): Promise<Route[]> {
@@ -541,7 +542,7 @@ class DbStorage implements IStorage {
 
   async deleteRoute(id: string): Promise<boolean> {
     const result = await db.delete(routes).where(eq(routes.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getTrips(): Promise<Trip[]> {
@@ -552,16 +553,16 @@ class DbStorage implements IStorage {
   async getTripsBySearch(params: TripSearchParams): Promise<Trip[]> {
     let query = db.select().from(trips);
     
-    if (params.fromCity) {
-      query = query.where(eq(trips.departureCity, params.fromCity));
+    if (params.departureCity) {
+      query = query.where(eq(trips.departureCity, params.departureCity));
     }
     
-    if (params.toCity) {
-      query = query.where(eq(trips.arrivalCity, params.toCity));
+    if (params.arrivalCity) {
+      query = query.where(eq(trips.arrivalCity, params.arrivalCity));
     }
     
     if (params.departureDate) {
-      query = query.where(gte(trips.departureDatetime, new Date(params.departureDate)));
+      query = query.where(gte(trips.departureDateTime, new Date(params.departureDate)));
     }
     
     const result = await query;
@@ -585,7 +586,7 @@ class DbStorage implements IStorage {
 
   async deleteTrip(id: string): Promise<boolean> {
     const result = await db.delete(trips).where(eq(trips.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getTripWithDetails(id: string): Promise<(Trip & { company: Company; route: Route }) | undefined> {
@@ -616,7 +617,11 @@ class DbStorage implements IStorage {
   }
 
   async createBooking(insertBooking: InsertBooking): Promise<Booking> {
-    const result = await db.insert(bookings).values(insertBooking).returning();
+    const bookingData = {
+      ...insertBooking,
+      bookingReference: `BG${Date.now()}${Math.floor(Math.random() * 1000)}`,
+    };
+    const result = await db.insert(bookings).values(bookingData).returning();
     return result[0];
   }
 
@@ -627,7 +632,7 @@ class DbStorage implements IStorage {
 
   async deleteBooking(id: string): Promise<boolean> {
     const result = await db.delete(bookings).where(eq(bookings.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getCities(): Promise<City[]> {
@@ -652,7 +657,7 @@ class DbStorage implements IStorage {
 
   async deleteCity(id: string): Promise<boolean> {
     const result = await db.delete(cities).where(eq(cities.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async getActiveCities(): Promise<City[]> {
@@ -662,6 +667,11 @@ class DbStorage implements IStorage {
 
   async getUser(id: string): Promise<User | undefined> {
     const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.email, email));
     return result[0];
   }
 

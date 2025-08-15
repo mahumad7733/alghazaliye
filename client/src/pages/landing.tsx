@@ -29,9 +29,14 @@ export default function Landing() {
               <Bus className="h-8 w-8 text-blue-600" />
               <h1 className="text-2xl font-bold text-gray-900">BusGo</h1>
             </div>
-            <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700">
-              تسجيل الدخول
-            </Button>
+            <div className="flex items-center space-x-4">
+              <Button onClick={() => window.location.href = '/signup'} variant="outline" size="lg" className="border-blue-600 text-blue-600 hover:bg-blue-50">
+                إنشاء حساب
+              </Button>
+              <Button onClick={handleLogin} size="lg" className="bg-blue-600 hover:bg-blue-700">
+                تسجيل الدخول
+              </Button>
+            </div>
           </div>
         </div>
       </header>

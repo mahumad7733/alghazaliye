@@ -21,6 +21,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manual user signup (alternative to Replit Auth)
+  app.post('/api/auth/signup', async (req, res) => {
+    try {
+      const { first_name, last_name, email, phone, password } = req.body;
+      
+      if (!first_name || !last_name || !email || !password) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(409).json({ message: "User with this email already exists" });
+      }
+
+      const userData = {
+        id: `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        email,
+        firstName: first_name,
+        lastName: last_name,
+        role: 'user',
+        isActive: true,
+        profileImageUrl: null,
+      };
+
+      await storage.upsertUser(userData);
+      res.status(201).json({ message: "User created successfully", userId: userData.id });
+    } catch (error) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // User management routes (Admin only)
   app.get('/api/users', isAuthenticated, isAdmin, async (_req, res) => {
     try {

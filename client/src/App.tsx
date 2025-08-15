@@ -13,6 +13,7 @@ import Landing from "@/pages/landing";
 import AdminDashboard from "@/pages/admin-dashboard";
 import UsersManagement from "@/pages/users-management";
 import Login from "@/pages/login";
+import Signup from "@/pages/signup";
 import Users from "@/pages/users";
 
 function Router() {
@@ -42,6 +43,7 @@ function Router() {
         {!isAuthenticated ? (
           <>
             <Route path="/login" component={Login} />
+            <Route path="/signup" component={Signup} />
             <Route path="/" component={Landing} />
           </>
         ) : (
