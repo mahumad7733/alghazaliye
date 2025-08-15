@@ -47,7 +47,7 @@ export function TripForm({ isOpen, onClose }: TripFormProps) {
 
   const tripMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest('POST', '/api/trips', data);
+      return apiRequest('/api/trips', data);
     },
     onSuccess: () => {
       toast({

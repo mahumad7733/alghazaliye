@@ -39,11 +39,16 @@ export function CityForm({ isOpen, onClose, editCity }: CityFormProps) {
       const url = editCity ? `/api/cities/${editCity.id}` : '/api/cities';
       const method = editCity ? 'PUT' : 'POST';
       
-      return await apiRequest(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
+      if (editCity) {
+        const response = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        return response.json();
+      } else {
+        return await apiRequest(url, data);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cities'] });

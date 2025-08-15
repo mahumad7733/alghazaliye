@@ -203,7 +203,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-yellow-600">
-              {formatPrice(stats?.totalRevenueSAR || 0, 'SAR')}
+              {formatPrice((stats?.totalRevenue as any)?.SAR || 0, 'SAR')}
             </div>
             <p className={`text-xs text-gray-500 ${isRTL ? 'arabic-spacing' : ''}`}>
               {language === 'ar' ? 'إجمالي الإيرادات' : 'total revenue'}
@@ -220,7 +220,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-purple-600">
-              {formatPrice(stats?.totalRevenueYER || 0, 'YER')}
+              {formatPrice((stats?.totalRevenue as any)?.YER || 0, 'YER')}
             </div>
             <p className={`text-xs text-gray-500 ${isRTL ? 'arabic-spacing' : ''}`}>
               {language === 'ar' ? 'إجمالي الإيرادات' : 'total revenue'}
@@ -256,7 +256,7 @@ export default function AdminDashboard() {
                             {isRTL ? `${trip.arrivalCity} ← ${trip.departureCity}` : `${trip.departureCity} → ${trip.arrivalCity}`}
                           </p>
                           <p className="text-sm text-gray-500">
-                            {new Date(trip.departureDatetime).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}
+                            {new Date(trip.departureDateTime).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}
                           </p>
                         </div>
                         <Badge variant={trip.status === 'available' ? 'default' : 'secondary'}>
@@ -324,12 +324,12 @@ export default function AdminDashboard() {
                 <Card key={company.id} className="hover:shadow-lg transition-shadow">
                   <CardHeader>
                     <CardTitle className={`${isRTL ? 'arabic-spacing text-right' : ''}`}>
-                      {isRTL ? company.nameAr : company.name}
+                      {company.name}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className={`text-gray-600 mb-4 ${isRTL ? 'arabic-spacing text-right' : ''}`}>
-                      {isRTL ? company.descriptionAr : company.description}
+                      {company.description}
                     </p>
                     <div className={`flex gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
                       <Button variant="outline" size="sm">
@@ -345,7 +345,7 @@ export default function AdminDashboard() {
             </div>
 
             {showCompanyForm && (
-              <CompanyForm onClose={() => setShowCompanyForm(false)} />
+              <CompanyForm isOpen={showCompanyForm} onClose={() => setShowCompanyForm(false)} />
             )}
           </div>
         );
@@ -402,7 +402,7 @@ export default function AdminDashboard() {
                   <CardContent>
                     <div className={`space-y-3 ${isRTL ? 'text-right' : ''}`}>
                       <p className={`text-sm text-gray-600 ${isRTL ? 'arabic-spacing' : ''}`}>
-                        {new Date(trip.departureDatetime).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}
+                        {new Date(trip.departureDateTime).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}
                       </p>
                       <p className={`font-medium ${isRTL ? 'arabic-spacing' : ''}`}>
                         {formatPrice(trip.priceSAR, 'SAR')} / {formatPrice(trip.priceYER, 'YER')}
@@ -447,7 +447,7 @@ export default function AdminDashboard() {
                 <Card key={city.id} className="hover:shadow-lg transition-shadow">
                   <CardHeader>
                     <CardTitle className={`${isRTL ? 'arabic-spacing text-right' : ''}`}>
-                      {isRTL ? city.nameAr : city.name}
+                      {city.name}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -511,7 +511,7 @@ export default function AdminDashboard() {
                               {booking.bookingReference}
                             </td>
                             <td className={`p-4 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
-                              {booking.passengerName}
+                              {(booking.passengerDetails as any)?.name || 'N/A'}
                             </td>
                             <td className={`p-4 ${isRTL ? 'text-right arabic-spacing' : ''}`}>
                               {formatPrice(booking.totalAmount, booking.currency)}
@@ -671,9 +671,9 @@ export default function AdminDashboard() {
       </div>
 
       {/* Forms */}
-      {showRouteForm && <RouteForm onClose={() => setShowRouteForm(false)} />}
-      {showTripForm && <TripForm onClose={() => setShowTripForm(false)} />}
-      {showCityForm && <CityForm onClose={() => setShowCityForm(false)} />}
+      {showRouteForm && <RouteForm isOpen={showRouteForm} onClose={() => setShowRouteForm(false)} />}
+      {showTripForm && <TripForm isOpen={showTripForm} onClose={() => setShowTripForm(false)} />}
+      {showCityForm && <CityForm isOpen={showCityForm} onClose={() => setShowCityForm(false)} />}
     </div>
   );
 }
