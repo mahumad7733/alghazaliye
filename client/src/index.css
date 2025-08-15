@@ -321,6 +321,20 @@
     transform: scaleX(-1);
   }
 
+  /* Form error messages styling */
+  .form-error-message {
+    color: #000000 !important;
+    text-align: center !important;
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    margin-top: 0.25rem !important;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    display: block;
+  }
+
   /* Navigation and form icons spacing fixes */
   [dir="rtl"] .nav-icon {
     margin-left: 0.75rem;
