@@ -127,10 +127,38 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/callback", (req, res, next) => {
     console.log("Callback for hostname:", req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`, {
-      successReturnToOrRedirect: "/",
-      failureRedirect: "/?error=auth_failed",
-      failureFlash: false,
+    passport.authenticate(`replitauth:${req.hostname}`, async (err: any, user: any) => {
+      if (err) {
+        console.error("Authentication error:", err);
+        return res.redirect("/?error=auth_failed");
+      }
+      
+      if (!user) {
+        return res.redirect("/?error=auth_failed");
+      }
+
+      // Log the user in
+      req.logIn(user, async (loginErr) => {
+        if (loginErr) {
+          console.error("Login error:", loginErr);
+          return res.redirect("/?error=auth_failed");
+        }
+
+        try {
+          // Check if user exists and get their role
+          const existingUser = await storage.getUser(user.claims.sub);
+          
+          // Redirect based on user role
+          if (existingUser && existingUser.role === 'admin') {
+            return res.redirect("/admin");
+          } else {
+            return res.redirect("/");
+          }
+        } catch (error) {
+          console.error("Error checking user role:", error);
+          return res.redirect("/");
+        }
+      });
     })(req, res, next);
   });
 
@@ -139,7 +167,7 @@ export async function setupAuth(app: Express) {
       res.redirect(
         client.buildEndSessionUrl(config, {
           client_id: process.env.REPL_ID!,
-          post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
+          post_logout_redirect_uri: `${req.protocol}://${req.hostname}/login`,
         }).href
       );
     });

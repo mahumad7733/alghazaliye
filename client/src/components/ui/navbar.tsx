@@ -125,7 +125,7 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button className="btn-primary-orange" size="sm" data-testid="button-signin" onClick={() => window.location.href = '/api/login'}>
+              <Button className="btn-primary-orange" size="sm" data-testid="button-signin" onClick={() => window.location.href = '/login'}>
                 {t('signIn', language)}
               </Button>
             )}

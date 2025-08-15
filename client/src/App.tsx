@@ -40,7 +40,10 @@ function Router() {
     <div className={isRTL ? 'rtl' : 'ltr'}>
       <Switch>
         {!isAuthenticated ? (
-          <Route path="/" component={Landing} />
+          <>
+            <Route path="/login" component={Login} />
+            <Route path="/" component={Landing} />
+          </>
         ) : (
           <>
             <Route path="/" component={Home} />
