@@ -12,6 +12,8 @@ import Home from "@/pages/home";
 import Landing from "@/pages/landing";
 import AdminDashboard from "@/pages/admin-dashboard";
 import UsersManagement from "@/pages/users-management";
+import Login from "@/pages/login";
+import Users from "@/pages/users";
 
 function Router() {
   const { language, isRTL } = useLanguage();
@@ -92,7 +94,9 @@ function Router() {
                 return <AdminDashboard />;
               }}
             </Route>
-            <Route path="/users">
+            <Route path="/login" component={Login} />
+            <Route path="/users" component={Users} />
+            <Route path="/users-management">
               {() => {
                 if (!isAdmin) {
                   return (

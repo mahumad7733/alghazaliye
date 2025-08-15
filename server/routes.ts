@@ -31,6 +31,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new user (admin only)
+  app.post("/api/users", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { email, first_name, last_name, role, is_active } = req.body;
+      
+      if (!email || !first_name || !last_name) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      const userData = {
+        id: `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        email,
+        firstName: first_name,
+        lastName: last_name,
+        role: role || 'user',
+        isActive: is_active !== undefined ? is_active : true,
+        profileImageUrl: null,
+      };
+
+      await storage.upsertUser(userData);
+      res.status(201).json(userData);
+    } catch (error) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update user (admin only)
+  app.put("/api/users/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const existingUser = await storage.getUser(id);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updatedUserData = {
+        ...existingUser,
+        email: updates.email || existingUser.email,
+        firstName: updates.first_name || existingUser.firstName,
+        lastName: updates.last_name || existingUser.lastName,
+        role: updates.role || existingUser.role,
+        isActive: updates.is_active !== undefined ? updates.is_active : existingUser.isActive,
+      };
+
+      await storage.upsertUser(updatedUserData);
+      res.json(updatedUserData);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.put('/api/users/:id/role', isAuthenticated, isAdmin, async (req, res) => {
     try {
       const { id } = req.params;
