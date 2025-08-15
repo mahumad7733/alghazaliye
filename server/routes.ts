@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCompanySchema, insertRouteSchema, insertTripSchema, insertBookingSchema } from "@shared/schema";
+import { insertCompanySchema, insertRouteSchema, insertTripSchema, insertBookingSchema, insertCitySchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Company routes
@@ -240,6 +240,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ message: "Failed to delete booking" });
+    }
+  });
+
+  // City routes
+  app.get("/api/cities", async (req, res) => {
+    try {
+      const cities = await storage.getCities();
+      res.json(cities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch cities" });
+    }
+  });
+
+  app.get("/api/cities/active", async (req, res) => {
+    try {
+      const cities = await storage.getActiveCities();
+      res.json(cities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch active cities" });
+    }
+  });
+
+  app.get("/api/cities/:id", async (req, res) => {
+    try {
+      const city = await storage.getCity(req.params.id);
+      if (!city) {
+        return res.status(404).json({ message: "City not found" });
+      }
+      res.json(city);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch city" });
+    }
+  });
+
+  app.post("/api/cities", async (req, res) => {
+    try {
+      const validatedData = insertCitySchema.parse(req.body);
+      const city = await storage.createCity(validatedData);
+      res.status(201).json(city);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid city data" });
+    }
+  });
+
+  app.put("/api/cities/:id", async (req, res) => {
+    try {
+      const validatedData = insertCitySchema.partial().parse(req.body);
+      const city = await storage.updateCity(req.params.id, validatedData);
+      if (!city) {
+        return res.status(404).json({ message: "City not found" });
+      }
+      res.json(city);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid city data" });
+    }
+  });
+
+  app.delete("/api/cities/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteCity(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "City not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete city" });
     }
   });
 

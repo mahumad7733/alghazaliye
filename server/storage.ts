@@ -3,6 +3,7 @@ import {
   routes,
   trips,
   bookings,
+  cities,
   type Company,
   type InsertCompany,
   type Route,
@@ -11,6 +12,8 @@ import {
   type InsertTrip,
   type Booking,
   type InsertBooking,
+  type City,
+  type InsertCity,
   type TripSearchParams,
   type SeatLayout,
 } from "@shared/schema";
@@ -47,6 +50,14 @@ export interface IStorage {
   updateBooking(id: string, booking: Partial<InsertBooking>): Promise<Booking | undefined>;
   deleteBooking(id: string): Promise<boolean>;
 
+  // City operations
+  getCities(): Promise<City[]>;
+  getCity(id: string): Promise<City | undefined>;
+  createCity(city: InsertCity): Promise<City>;
+  updateCity(id: string, city: Partial<InsertCity>): Promise<City | undefined>;
+  deleteCity(id: string): Promise<boolean>;
+  getActiveCities(): Promise<City[]>;
+
   // Statistics
   getStats(): Promise<{
     availableTrips: number;
@@ -61,6 +72,7 @@ export class MemStorage implements IStorage {
   private routes: Map<string, Route> = new Map();
   private trips: Map<string, Trip> = new Map();
   private bookings: Map<string, Booking> = new Map();
+  private cities: Map<string, City> = new Map();
 
   constructor() {
     this.initializeData();
@@ -149,6 +161,48 @@ export class MemStorage implements IStorage {
 
     this.trips.set(trip1.id, trip1);
     this.trips.set(trip2.id, trip2);
+
+    // Add some initial cities
+    const city1: City = {
+      id: "city-1",
+      name: "Sana'a",
+      nameAr: "صنعاء",
+      country: "YE",
+      isActive: true,
+      createdAt: new Date(),
+    };
+
+    const city2: City = {
+      id: "city-2",
+      name: "Aden",
+      nameAr: "عدن",
+      country: "YE",
+      isActive: true,
+      createdAt: new Date(),
+    };
+
+    const city3: City = {
+      id: "city-3",
+      name: "Riyadh",
+      nameAr: "الرياض",
+      country: "SA",
+      isActive: true,
+      createdAt: new Date(),
+    };
+
+    const city4: City = {
+      id: "city-4",
+      name: "Jeddah",
+      nameAr: "جدة",
+      country: "SA",
+      isActive: true,
+      createdAt: new Date(),
+    };
+
+    this.cities.set(city1.id, city1);
+    this.cities.set(city2.id, city2);
+    this.cities.set(city3.id, city3);
+    this.cities.set(city4.id, city4);
   }
 
   // Company operations
@@ -322,6 +376,43 @@ export class MemStorage implements IStorage {
 
   async deleteBooking(id: string): Promise<boolean> {
     return this.bookings.delete(id);
+  }
+
+  // City operations
+  async getCities(): Promise<City[]> {
+    return Array.from(this.cities.values());
+  }
+
+  async getCity(id: string): Promise<City | undefined> {
+    return this.cities.get(id);
+  }
+
+  async createCity(insertCity: InsertCity): Promise<City> {
+    const id = randomUUID();
+    const city: City = {
+      ...insertCity,
+      id,
+      createdAt: new Date(),
+    };
+    this.cities.set(id, city);
+    return city;
+  }
+
+  async updateCity(id: string, updateData: Partial<InsertCity>): Promise<City | undefined> {
+    const city = this.cities.get(id);
+    if (!city) return undefined;
+    
+    const updatedCity = { ...city, ...updateData };
+    this.cities.set(id, updatedCity);
+    return updatedCity;
+  }
+
+  async deleteCity(id: string): Promise<boolean> {
+    return this.cities.delete(id);
+  }
+
+  async getActiveCities(): Promise<City[]> {
+    return Array.from(this.cities.values()).filter(city => city.isActive);
   }
 
   // Statistics

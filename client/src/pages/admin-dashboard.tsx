@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { 
   LayoutDashboard, 
@@ -12,7 +12,8 @@ import {
   Plus,
   Edit,
   Trash2,
-  CheckCircle
+  CheckCircle,
+  MapPin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,9 +23,10 @@ import { useCurrency } from '@/hooks/use-currency';
 import { CompanyForm } from '@/components/company-form';
 import { RouteForm } from '@/components/route-form';
 import { TripForm } from '@/components/trip-form';
+import { CityForm } from '@/components/city-form';
 import { AdminLoginInfo } from '@/components/admin-login-info';
 import { t } from '@/lib/i18n';
-import { type Trip, type Company } from '@shared/schema';
+import { type Trip, type Company, type City } from '@shared/schema';
 
 export default function AdminDashboard() {
   const { language, isRTL } = useLanguage();
@@ -33,6 +35,20 @@ export default function AdminDashboard() {
   const [showCompanyForm, setShowCompanyForm] = useState(false);
   const [showRouteForm, setShowRouteForm] = useState(false);
   const [showTripForm, setShowTripForm] = useState(false);
+  const [showCityForm, setShowCityForm] = useState(false);
+
+  // Force RTL direction for admin dashboard
+  useEffect(() => {
+    document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+    document.documentElement.lang = language;
+    
+    // Add RTL class to body for additional styling
+    if (isRTL) {
+      document.body.classList.add('rtl');
+    } else {
+      document.body.classList.remove('rtl');
+    }
+  }, [language, isRTL]);
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/stats'],
@@ -50,9 +66,14 @@ export default function AdminDashboard() {
     queryKey: ['/api/bookings'],
   });
 
+  const { data: cities = [] } = useQuery({
+    queryKey: ['/api/cities'],
+  });
+
   const navItems = [
     { id: 'dashboard', label: t('dashboard', language), icon: LayoutDashboard },
     { id: 'companies', label: t('companies', language), icon: Building },
+    { id: 'cities', label: language === 'ar' ? 'المدن' : 'Cities', icon: MapPin },
     { id: 'routes', label: t('routes', language), icon: Route },
     { id: 'trips', label: t('trips', language), icon: Bus },
     { id: 'bookings', label: t('bookings', language), icon: TicketIcon },

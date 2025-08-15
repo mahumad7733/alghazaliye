@@ -300,6 +300,60 @@
       margin-right: 0;
     }
   }
+
+  /* Force RTL styles for admin dashboard */
+  body.rtl,
+  body.rtl * {
+    direction: rtl !important;
+  }
+
+  body.rtl .flex {
+    flex-direction: row-reverse !important;
+  }
+
+  body.rtl .space-x-4 > * + * {
+    margin-left: 0 !important;
+    margin-right: 1rem !important;
+  }
+
+  body.rtl .space-x-2 > * + * {
+    margin-left: 0 !important;
+    margin-right: 0.5rem !important;
+  }
+
+  body.rtl .text-left {
+    text-align: right !important;
+  }
+
+  body.rtl .justify-between {
+    justify-content: space-between !important;
+    flex-direction: row-reverse !important;
+  }
+
+  body.rtl .ml-3 {
+    margin-left: 0 !important;
+    margin-right: 0.75rem !important;
+  }
+
+  body.rtl .mr-2 {
+    margin-right: 0 !important;
+    margin-left: 0.5rem !important;
+  }
+
+  body.rtl .mr-3 {
+    margin-right: 0 !important;
+    margin-left: 0.75rem !important;
+  }
+
+  body.rtl .pl-3 {
+    padding-left: 0 !important;
+    padding-right: 0.75rem !important;
+  }
+
+  body.rtl .pr-3 {
+    padding-right: 0 !important;
+    padding-left: 0.75rem !important;
+  }
 }
 
 @layer components {
