@@ -13,11 +13,11 @@ import { t } from '@/lib/i18n';
 import { type Company, type Route, type SeatLayout } from '@shared/schema';
 
 interface TripFormProps {
+  isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
 }
 
-export function TripForm({ onClose, onSuccess }: TripFormProps) {
+export function TripForm({ isOpen, onClose }: TripFormProps) {
   const { language } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -35,11 +35,11 @@ export function TripForm({ onClose, onSuccess }: TripFormProps) {
     status: 'available',
   });
 
-  const { data: companies = [] } = useQuery({
+  const { data: companies = [] } = useQuery<Company[]>({
     queryKey: ['/api/companies'],
   });
 
-  const { data: routes = [] } = useQuery({
+  const { data: routes = [] } = useQuery<Route[]>({
     queryKey: ['/api/routes'],
   });
 
@@ -55,7 +55,7 @@ export function TripForm({ onClose, onSuccess }: TripFormProps) {
         description: 'Trip saved successfully!',
       });
       queryClient.invalidateQueries({ queryKey: ['/api/trips'] });
-      onSuccess();
+      onClose();
     },
     onError: (error) => {
       toast({
@@ -168,7 +168,7 @@ export function TripForm({ onClose, onSuccess }: TripFormProps) {
   };
 
   return (
-    <Dialog open={true} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="trip-form-modal">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-gray-900">
@@ -243,7 +243,7 @@ export function TripForm({ onClose, onSuccess }: TripFormProps) {
                   <SelectValue placeholder="Select departure city" />
                 </SelectTrigger>
                 <SelectContent>
-                  {selectedRoute?.departureCities.map((city) => (
+                  {selectedRoute?.departureCities.map((city: string) => (
                     <SelectItem 
                       key={city} 
                       value={city}
