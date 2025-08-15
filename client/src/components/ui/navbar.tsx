@@ -40,7 +40,7 @@ export function Navbar() {
                   {t('help', language)}
                 </a>
                 <Link href="/admin" className={`text-gray-700 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors ${isRTL ? 'arabic-spacing' : ''}`} data-testid="link-admin">
-                  {t('admin', language)}
+                  لوحة التحكم
                 </Link>
               </div>
             </div>
