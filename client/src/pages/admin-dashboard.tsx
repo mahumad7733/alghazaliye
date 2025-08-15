@@ -321,6 +321,89 @@ export default function AdminDashboard() {
           </div>
         );
 
+      case 'cities':
+        return (
+          <div className="space-y-6">
+            <div className={`flex justify-between items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
+              <h2 className={`text-2xl font-bold text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                {language === 'ar' ? 'المدن' : 'Cities'}
+              </h2>
+              <Button 
+                className="btn-primary-orange"
+                onClick={() => setShowCityForm(true)}
+                data-testid="button-add-city"
+              >
+                <Plus className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                <span className={isRTL ? 'arabic-spacing' : ''}>
+                  {language === 'ar' ? 'إضافة مدينة' : 'Add City'}
+                </span>
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {cities.map((city) => (
+                <Card key={city.id} data-testid={`city-card-${city.id}`}>
+                  <CardContent className="p-6">
+                    <div className={`flex items-center justify-between mb-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                      <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-3' : 'space-x-3'}`}>
+                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                          <MapPin className="w-6 h-6 text-blue-600" />
+                        </div>
+                        <div className={isRTL ? 'text-right' : ''}>
+                          <h3 className={`font-semibold text-gray-900 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' ? city.nameAr : city.name}
+                          </h3>
+                          <p className={`text-sm text-gray-500 ${isRTL ? 'arabic-spacing' : ''}`}>
+                            {language === 'ar' 
+                              ? (city.country === 'YE' ? 'اليمن' : 'السعودية')
+                              : (city.country === 'YE' ? 'Yemen' : 'Saudi Arabia')
+                            }
+                          </p>
+                        </div>
+                      </div>
+                      <div className={`flex items-center ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
+                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                          city.isActive 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-gray-100 text-gray-800'
+                        } ${isRTL ? 'arabic-spacing' : ''}`}>
+                          {language === 'ar' 
+                            ? (city.isActive ? 'نشط' : 'غير نشط')
+                            : (city.isActive ? 'Active' : 'Inactive')
+                          }
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div className={`flex ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => {
+                          // TODO: Implement edit city functionality
+                        }}
+                        data-testid={`button-edit-city-${city.id}`}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          // TODO: Implement delete city functionality
+                        }}
+                        data-testid={`button-delete-city-${city.id}`}
+                      >
+                        <Trash2 className="w-4 h-4 text-red-600" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="text-center py-8" data-testid="tab-content-placeholder">
@@ -407,8 +490,15 @@ export default function AdminDashboard() {
 
       {showTripForm && (
         <TripForm
+          isOpen={showTripForm}
           onClose={() => setShowTripForm(false)}
-          onSuccess={() => setShowTripForm(false)}
+        />
+      )}
+
+      {showCityForm && (
+        <CityForm
+          isOpen={showCityForm}
+          onClose={() => setShowCityForm(false)}
         />
       )}
     </div>

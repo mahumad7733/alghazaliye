@@ -129,9 +129,3 @@ export type TripSearchParams = {
   arrivalCity?: string;
   departureDate?: string;
 };
-
-export type TripSearchParams = {
-  departureCity?: string;
-  arrivalCity?: string;
-  departureDate?: string;
-};
