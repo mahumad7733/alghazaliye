@@ -1,9 +1,21 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bus, MapPin, Clock, Shield } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Bus, MapPin, Clock, Shield, AlertCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function Landing() {
+  const [authError, setAuthError] = useState(false);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error') === 'auth_failed') {
+      setAuthError(true);
+    }
+  }, []);
+
   const handleLogin = () => {
+    setAuthError(false);
     window.location.href = '/api/login';
   };
 
@@ -26,6 +38,18 @@ export default function Landing() {
 
       {/* Hero Section */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Error Alert */}
+        {authError && (
+          <div className="mb-8 max-w-md mx-auto">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                فشل في تسجيل الدخول. يرجى المحاولة مرة أخرى.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
         <div className="text-center">
           <h2 className="text-4xl font-bold text-gray-900 mb-6">
             منصة حجز الحافلات الرائدة
